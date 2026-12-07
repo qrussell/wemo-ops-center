@@ -1,0 +1,39 @@
+name: Discord Release Announcement
+
+# Posts the release notes to #wemo-announcements on the Cielo Cloud Discord when a
+# release is published (not for drafts or pre-releases). Can also be run manually
+# from the Actions tab to post (or re-post) a release's announcement.
+# Needs the repository secret DISCORD_RELEASE_WEBHOOK (a Discord webhook URL for that
+# channel); without it the job says so and passes. See RELEASING.md.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to announce, e.g. v5.6.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    name: Post to Discord
+    runs-on: ubuntu-latest
+    if: >-
+      github.repository == 'qrussell/wemo-ops-center' &&
+      (github.event_name == 'workflow_dispatch' || !github.event.release.prerelease)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          sparse-checkout: |
+            .github/scripts
+            release-notes
+      - name: Post announcement
+        env:
+          DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: python3 .github/scripts/discord_announce.py "$TAG"
