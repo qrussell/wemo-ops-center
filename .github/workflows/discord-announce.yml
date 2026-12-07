@@ -26,9 +26,10 @@ jobs:
       github.repository == 'qrussell/wemo-ops-center' &&
       (github.event_name == 'workflow_dispatch' || !github.event.release.prerelease)
     steps:
+      # A release event checks out the release tag; a manual run checks out the branch it
+      # was run from (main), since older tags predate the announcement script.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
           sparse-checkout: |
             .github/scripts
             release-notes
