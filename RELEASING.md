@@ -20,6 +20,7 @@ bump version → merge to main → push tag vX.Y.Z → CI builds packages → dr
 | `.github/workflows/release.yml` | manual (Actions → Release Build → Run workflow) | Dry run: builds all packages as downloadable workflow artifacts, no release |
 | `.github/workflows/docker-publish.yml` | a release is **published** (or manual run) | Builds `ghcr.io/qrussell/wemo-ops-server:<version>`; full releases also move `:latest` (pre-releases don't) |
 | `.github/workflows/wiki-sync.yml` | push to `main` that changes `wiki/` (or manual run) | Copies `wiki/` over the GitHub wiki. Edit the wiki only in `wiki/`; edits on GitHub are overwritten. Uses the workflow token, or a `WIKI_TOKEN` secret if set |
+| `.github/workflows/discord-announce.yml` | a release is **published** (not pre-releases), or manual run with a tag | Posts the release to **#wemo-announcements** on the Cielo Cloud Discord (`.github/scripts/discord_announce.py`). Needs the `DISCORD_RELEASE_WEBHOOK` secret; see [Discord announcement](#discord-announcement) |
 
 The MCP server's PyPI workflow was removed: the MCP server moved to [apiarya/wemo-mcp-server](https://github.com/apiarya/wemo-mcp-server), which publishes it. Don't push `mcp-v*` tags here.
 
@@ -106,7 +107,7 @@ Ubuntu 22.04/24.04 and Debian 13.
 7. **Publish.** From 5.3.1 on, the app's update button offers the newest published,
    non-draft, non-pre-release `vX.Y.Z` release that is *newer* than the running
    version (MCP `mcp-v*` releases are ignored). Publishing also starts the Docker
-   image build.
+   image build and the Discord announcement.
 
    Versions up to 5.3.0 instead compare against GitHub's "latest release" and offer
    it if the tag merely differs. Until most users are on 5.3.1+, avoid publishing an
@@ -140,6 +141,22 @@ Ubuntu 22.04/24.04 and Debian 13.
 
 To rebuild packages without changing the app version (for example a packaging fix),
 set `PKG_RELEASE` (default `1`). It becomes the `-1` suffix in deb/rpm/dmg names.
+
+## Discord announcement
+
+Publishing a release posts it to **#wemo-announcements** on the Cielo Cloud Discord
+(`.github/workflows/discord-announce.yml`). The message comes from
+`release-notes/vX.Y.Z.md`: the release title, the first paragraph of *What's New*, the
+`###` headings under it (except *Tested*), and links to the release and
+[wemo.cielocloud.org](https://wemo.cielocloud.org). Pre-releases are not announced.
+
+- The webhook URL is the repository secret `DISCORD_RELEASE_WEBHOOK` (Settings → Secrets
+  and variables → Actions). Never put it in the repository. Without it, or if Discord
+  refuses, the job warns and passes.
+- Preview a message: `python3 .github/scripts/discord_announce.py vX.Y.Z --dry-run`.
+- Post one again: Actions → *Discord Release Announcement* → Run workflow, with the tag.
+- Other GitHub activity (issues, pull requests, discussions, releases, pushes) goes to
+  **#wemo-github** through a repository webhook (Settings → Webhooks), not a workflow.
 
 ## Using your own runners (optional)
 

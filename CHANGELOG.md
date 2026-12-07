@@ -5,6 +5,7 @@ A short history of Wemo Ops Center releases. Full notes for each version, with d
 ## Unreleased
 
 - Documentation: the GitHub wiki is rewritten and now published from the [`wiki/`](wiki/) folder (installation, provisioning, desktop app guide, schedules, server and Docker, integrations, server API, supported devices, troubleshooting, FAQ, uninstall). Issue forms, a pull request template, this changelog, a code of conduct and a support page were added.
+- Releases are announced in #wemo-announcements on the Cielo Cloud Discord when they are published, and GitHub activity posts to #wemo-github.
 
 ## 5.6.0 (23 Nov 2026)
 
