@@ -63,7 +63,7 @@ Wemo plugs can keep schedules ("rules") in their own memory and run them without
 ### See and change a plug's schedules
 
 1. Pick the device and click **Refresh**. The app lists the rules stored on it, including ones made in the old Wemo app.
-2. To add one, enter an **ON at** time, an **OFF at** time or both (24-hour; leave one empty for ON only or OFF only), tick the days and click **Save to Device**.
+2. To add one, enter an **ON at** time, an **OFF at** time or both (24-hour; leave one empty for ON only or OFF only), tick the days and click **Save to Device**. As in the old Wemo app, each time is stored as its own rule, so ON and OFF show up as two rules, "Name (ON)" and "Name (OFF)".
 3. You can turn a rule off or on, delete a rule that Wemo Ops made, or **Clear All**.
 
 ### Move schedules between the two
@@ -80,6 +80,10 @@ Wemo plugs can keep schedules ("rules") in their own memory and run them without
 * **Maintenance → Reset Data** and **Factory Reset** also erase the plug's rules.
 
 ### Check that it works on your plug
+
+Schedules saved by v5.6.0 were stored in a layout plugs accept but don't run. Delete them and save them again with a newer version.
+
+Plugs with RTOS firmware (version 4.00.x, such as the WSP080 Wemo Mini) don't let apps read or change their rules, so this tab can't be used with them. Rules the old Wemo app stored on them keep running.
 
 Create a rule a few minutes ahead and watch the plug. If it doesn't switch, use **Copy to Wemo Ops**. Please tell us on [issue #28](https://github.com/qrussell/wemo-ops-center/issues/28) or with the [device report form](https://github.com/qrussell/wemo-ops-center/issues/new?template=device_report.yml) whether it worked, with the model and [firmware version](Supported-Devices.md#finding-your-firmware-version).
 

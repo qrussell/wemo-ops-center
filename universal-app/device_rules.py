@@ -12,10 +12,14 @@ backs it up, and writes simple on/off schedules to it, with safety guards:
 * the rules are read back after each write to check the plug kept them;
 * only one write per device at a time.
 
-Firmware without the cloud: plugs accept and keep these rules, but on a Wemo Mini
-with firmware 2.00.11565 (tested 22 Nov 2026) they never ran. One report on
-pywemo issue 773 has an F7C027 on 2.00.11851 running them. Treat on-device
-schedules as experimental and keep the Wemo Ops scheduler as the reliable path.
+Rule format: each ON or OFF time is its own "Simple Switch" rule with one
+RULEDEVICES row per day, exactly as the Wemo Android app (1.30.2) writes it
+(found by pywemo PR 1021). Plugs accept other layouts, such as the single
+"Time Interval" rule with an end time that v5.6.0 wrote, but never run them:
+that is why a Wemo Mini on firmware 2.00.11565 didn't switch in the 22 Nov 2026
+test. Plugs on RTOS firmware (4.00.x, e.g. WSP080) have no FetchRules and refuse
+StoreRules, so they aren't supported. Treat on-device schedules as experimental
+and keep the Wemo Ops scheduler as the reliable path.
 """
 
 import base64
@@ -31,8 +35,8 @@ import zipfile
 from pywemo.exceptions import HTTPNotOkException
 
 WOC_PREFIX = "WOC: "          # marks rules created by Wemo Ops Center
-NO_DATE_START = "12201982"    # Wemo app's "no date range" values
-NO_DATE_END = "07301982"
+SIMPLE_SWITCH = "Simple Switch"
+APP_NO_DATE = "12201983"      # StartDate and EndDate the Wemo app writes for a schedule
 DAY_LETTERS = ["M", "T", "W", "Th", "F", "Sa", "Su"]  # app day index 0 = Monday
 DB_NAME_IN_ZIP = "temppluginRules.db"
 SUNRISE, SUNSET = -2, -3       # StartTime/EndTime codes for sun-based rules
@@ -63,8 +67,8 @@ SCHEMA = [
 
 EXPERIMENTAL_NOTE = (
     "Because they live on the plug, they don't need this computer or the "
-    "Wemo Ops service. Since Belkin's cloud shut down, some firmware keeps these schedules but never runs "
-    "them (a Wemo Mini on firmware 2.00.11565 didn't). Watch the plug the first time a schedule is due, and "
+    "Wemo Ops service. Since Belkin's cloud shut down, some firmware may keep these schedules but never run "
+    "them, and schedules saved by v5.6.0 didn't run (delete and save them again). Watch the plug the first time a schedule is due, and "
     "use Copy to Wemo Ops if it doesn't switch.")
 
 _locks = {}
@@ -169,7 +173,11 @@ def rules_from_db(db_bytes):
             days = sorted({dayid_to_day_index(r[1]) for r in rows if r[1] is not None and 1 <= int(r[1]) <= 7})
             first = rows[0] if rows else None
             on = off = None
-            if first:
+            if first and str(rtype) == SIMPLE_SWITCH:
+                # One action at StartTime; EndAction repeats it and EndTime is -1.
+                if first[4] == 1: on = _when(first[2], first[6])
+                elif first[4] == 0: off = _when(first[2], first[6])
+            elif first:
                 start, end, sa, ea, on_off, off_off = first[2], first[3], first[4], first[5], first[6], first[7]
                 if sa == 1: on = _when(start, on_off)
                 elif sa == 0: off = _when(start, on_off)
@@ -335,40 +343,45 @@ def _store(dev, read_state, db_bytes, inner, expect_rules):
 
 def add_schedule(dev, name, on_time, off_time, days, backup_dir, timesync_args=None):
     """Add an on/off schedule. on_time/off_time are 'HH:MM' or '' (at least one);
-    days are app day indexes (0 = Monday). Returns the backup path (or None)."""
+    days are app day indexes (0 = Monday). Each time becomes its own Simple Switch
+    rule, as the Wemo app stores them: 'Name' for one time, 'Name (ON)' and
+    'Name (OFF)' for both. Returns the backup path (or None)."""
     on_s, off_s = parse_hhmm(on_time), parse_hhmm(off_time)
     if on_s is None and off_s is None: raise RulesError("Enter an ON time, an OFF time, or both.")
     if not days: raise RulesError("Select at least one day.")
     if on_s is not None and off_s is not None and off_s == on_s: raise RulesError("ON and OFF can't be the same time.")
     name = (name or "").strip() or "Schedule"
-    full_name = WOC_PREFIX + name
+    actions = [(secs, act) for secs, act in ((on_s, 1.0), (off_s, 0.0)) if secs is not None]
+    if len(actions) == 1:
+        new_rules = [(WOC_PREFIX + name, actions[0][0], actions[0][1])]
+    else:
+        new_rules = [(f"{WOC_PREFIX}{name} ({'ON' if act == 1.0 else 'OFF'})", secs, act) for secs, act in actions]
     with _lock_for(dev):
         state = fetch(dev)
         existing = rules_from_db(state["db"]) if state["db"] else []
-        if any(r["name"] == full_name for r in existing):
+        taken = {r["name"] for r in existing}
+        base = WOC_PREFIX + name
+        if taken & {base, base + " (ON)", base + " (OFF)"}:
             raise RulesError(f"This plug already has a schedule called '{name}'. Pick another name.")
         path = backup(dev, state, backup_dir)
         _sync_clock(dev, timesync_args)
         con, tmp = _open_db(state["db"])
         try:
-            rid = (con.execute("SELECT COALESCE(MAX(CAST(RuleID AS INTEGER)), 0) FROM RULES").fetchone()[0] or 0) + 1
-            con.execute("INSERT INTO RULES (RuleID,Name,Type,RuleOrder,StartDate,EndDate,State,Sync) "
-                        "VALUES (?,?,'Time Interval',2,?,?,'1','NOSYNC')", (rid, full_name, NO_DATE_START, NO_DATE_END))
-            if on_s is not None:
-                start, sa = on_s, 1.0
-                end, ea = (off_s, 0.0) if off_s is not None else (86340, -1.0)
-            else:
-                start, sa, end, ea = off_s, 0.0, 86340, -1.0
-            for i in sorted(set(days)):
-                con.execute("INSERT INTO RULEDEVICES (RuleID,DeviceID,GroupID,DayID,StartTime,RuleDuration,"
-                            "StartAction,EndAction,SensorDuration,Type,Value,Level,ZBCapabilityStart,"
-                            "ZBCapabilityEnd,OnModeOffset,OffModeOffset,CountdownTime,EndTime) "
-                            "VALUES (?,?,0,?,?,0,?,?,2,-1,-1,-1,'','',0,0,0,?)",
-                            (rid, dev.udn, day_index_to_dayid(i), start, sa, ea, end))
+            rid = con.execute("SELECT COALESCE(MAX(CAST(RuleID AS INTEGER)), 0) FROM RULES").fetchone()[0] or 0
+            for full_name, secs, act in new_rules:
+                rid += 1
+                con.execute("INSERT INTO RULES (RuleID,Name,Type,RuleOrder,StartDate,EndDate,State,Sync) "
+                            "VALUES (?,?,?,2,?,?,'1','NOSYNC')", (rid, full_name, SIMPLE_SWITCH, APP_NO_DATE, APP_NO_DATE))
+                for i in sorted(set(days)):
+                    con.execute("INSERT INTO RULEDEVICES (RuleID,DeviceID,GroupID,DayID,StartTime,RuleDuration,"
+                                "StartAction,EndAction,SensorDuration,Type,Value,Level,ZBCapabilityStart,"
+                                "ZBCapabilityEnd,OnModeOffset,OffModeOffset,CountdownTime,EndTime) "
+                                "VALUES (?,?,0,?,?,0,?,?,2,-1,-1,-1,'','',0,0,-1,-1)",
+                                (rid, dev.udn, day_index_to_dayid(i), secs, act, act))
             new_db = _close_db(con, tmp)
         except Exception:
             con.close(); raise
-        _store(dev, state, new_db, state["inner"], [r["name"] for r in existing] + [full_name])
+        _store(dev, state, new_db, state["inner"], [r["name"] for r in existing] + [n for n, _, _ in new_rules])
         return path
 
 
