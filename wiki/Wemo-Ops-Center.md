@@ -1,6 +1,6 @@
 # Desktop App Guide
 
-A tour of each page of the Wemo Ops Center desktop app (v5.6.1). To install it, see [Installation](Installation.md).
+A tour of each page of the Wemo Ops Center desktop app (v5.6.2). To install it, see [Installation](Installation.md).
 
 ![Dashboard](https://raw.githubusercontent.com/qrussell/wemo-ops-center/main/assets/screenshots/desktop-dashboard-dark.png)
 

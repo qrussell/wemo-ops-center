@@ -2,7 +2,7 @@
 
 **Keep your Belkin Wemo devices working without the cloud.** Wemo Ops Center sets up, controls, schedules and resets Wemo plugs, switches and dimmers on your own network. No Belkin account, no cloud, no subscription.
 
-These pages are for Wemo Ops Center **v5.6.1**. For what changed in each version, see the [Changelog](https://github.com/qrussell/wemo-ops-center/blob/main/CHANGELOG.md).
+These pages are for Wemo Ops Center **v5.6.2**. For what changed in each version, see the [Changelog](https://github.com/qrussell/wemo-ops-center/blob/main/CHANGELOG.md).
 
 ## Which edition do I need?
 

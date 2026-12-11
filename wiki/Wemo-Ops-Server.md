@@ -89,7 +89,7 @@ volumes:
 * **`network_mode: host` is required.** Discovery uses broadcast and scans your subnets, which doesn't work through Docker's bridge network.
 * **Linux host only.** Docker Desktop on Windows and macOS runs containers in a VM behind its own network, so devices aren't found. Use the desktop app on those systems.
 * **Set `TZ`** to your [time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones), or schedules run in UTC.
-* To pin a version instead of `latest`, use e.g. `ghcr.io/qrussell/wemo-ops-server:5.6.1`.
+* To pin a version instead of `latest`, use e.g. `ghcr.io/qrussell/wemo-ops-server:5.6.2`.
 * Health check: the image checks `/api/status` every 30 seconds (`docker ps` shows `healthy`).
 * Logs: `docker logs -f wemo-ops-server`, or `server.log` in the volume.
 * Portainer, Unraid, Synology and similar: create the container with the same image, host networking, environment variables and a volume (or folder) mounted at `/data`.

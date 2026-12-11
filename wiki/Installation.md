@@ -8,7 +8,7 @@ Download everything from the [latest release](https://github.com/qrussell/wemo-o
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-On Windows PowerShell: `Get-FileHash .\WemoOps_Setup_v5.6.1.exe` and compare it with the line in `SHA256SUMS.txt`.
+On Windows PowerShell: `Get-FileHash .\WemoOps_Setup_v5.6.2.exe` and compare it with the line in `SHA256SUMS.txt`.
 
 ## Windows
 
