@@ -26,7 +26,7 @@ Not directly, and please don't port-forward port 5050: the web app and API have 
 
 ### Do schedules run when my computer is off?
 
-**Run by Wemo Ops** schedules need the computer or server running the service to be on. For always-on schedules, run [Wemo Ops Server](Wemo-Ops-Server.md) on a low-power device. Schedules stored on the plug itself would run without a computer, but many plugs no longer run them since the cloud shut down: see [Schedules](Schedules.md).
+**Run by Wemo Ops** schedules need the computer or server running the service to be on. For always-on schedules, run [Wemo Ops Server](Wemo-Ops-Server.md) on a low-power device. Schedules stored on the plug itself run without a computer (from v5.6.1, confirmed on a Wemo Mini; still experimental on other models): see [Schedules](Schedules.md).
 
 ### Does it work with Alexa, Google Home, Apple Home or Home Assistant?
 

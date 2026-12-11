@@ -23,7 +23,7 @@ This API is not versioned and may change between releases; check the [release no
 ### `GET /api/status`
 
 ```json
-{"status": "online", "scan_status": "Idle", "device_count": 7, "version": "5.6.0"}
+{"status": "online", "scan_status": "Idle", "device_count": 7, "version": "5.6.1"}
 ```
 
 ### `GET /api/devices`

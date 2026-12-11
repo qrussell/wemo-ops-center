@@ -27,7 +27,7 @@ body:
     id: version
     attributes:
       label: Wemo Ops Center version and edition
-      placeholder: "5.6.0, desktop app on Windows 11"
+      placeholder: "5.6.1, desktop app on Windows 11"
     validations:
       required: true
   - type: checkboxes

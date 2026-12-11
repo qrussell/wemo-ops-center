@@ -27,7 +27,7 @@ body:
     attributes:
       label: Wemo Ops Center version
       description: Shown in the desktop app's title bar, or at the bottom of the web app's Setup page.
-      placeholder: "5.6.0"
+      placeholder: "5.6.1"
     validations:
       required: true
   - type: dropdown
