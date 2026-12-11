@@ -36,6 +36,7 @@ GitHub issue or PR  →  maintainer applies it on GitLab (primary)  →  merge r
 | `universal-app/hoobs_installer.py` | Homebridge/HOOBS helper |
 | `universal-app/build_*.sh`, `build_windows.bat`, `wemo_windows.spec`, `Dockerfile` | Packaging |
 | `.github/workflows/` | Release builds (see [RELEASING.md](RELEASING.md)) |
+| `tools/` | Troubleshooting tools for users with hardware we don't have, published as temporary pre-releases (`diag-*` tags). Not part of the app |
 | `docs/` | Website (GitHub Pages) |
 | `wiki/` | Source of the [GitHub wiki](https://github.com/qrussell/wemo-ops-center/wiki), published on every push to `main`. Edit pages here, not on GitHub |
 | `CHANGELOG.md` | One short entry per release; new changes go under *Unreleased* |
