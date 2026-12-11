@@ -29,6 +29,6 @@ You are reading the Wemo Ops Center repository. Follow [CONTRIBUTING.md](CONTRIB
 
 ## Checks
 
-Run the CI checks listed in CONTRIBUTING.md (version check, `py_compile`, server import, `bash -n`). There is no unit-test suite.
+Run the CI checks listed in CONTRIBUTING.md (version check, `py_compile`, `pytest universal-app/tests`, server import, `bash -n`). The tests use simulated devices; add or update one when you change on-device schedules, the server API, the scheduler, clock sync or the server address. Passing tests don't prove a change works on a real plug.
 
 **Be honest about testing.** You can't test against real Wemo hardware unless your user has it and runs it. In the PR, say exactly what ran where (checks only, simulated device, or real hardware with model and firmware), and say that the change was AI-assisted.
