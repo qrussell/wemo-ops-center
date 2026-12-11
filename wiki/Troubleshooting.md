@@ -85,7 +85,9 @@ See [Set Up a New Device → If it doesn't work](Provisioning.md#if-it-doesnt-wo
 
 ### A schedule stored on the plug never runs
 
-Some firmware stores rules but no longer runs them since Belkin's cloud shut down. On a Wemo Mini with firmware 2.00.11565 they never ran in tests. Use **Copy to Wemo Ops** to have Wemo Ops run it instead ([#28](https://github.com/qrussell/wemo-ops-center/issues/28)). More in [Schedules](Schedules.md#stored-on-device-experimental).
+* **Saved with v5.6.0?** That version stored schedules in a layout plugs accept but never run. Update to v5.6.1 or newer, delete the schedule and save it again.
+* **Check the plug's clock:** sync it with **Maintenance → Sync Selected Device**.
+* **Still nothing?** Some models or firmware may not run stored rules. Use **Copy to Wemo Ops** to have Wemo Ops run it instead, and tell us the model and firmware ([#28](https://github.com/qrussell/wemo-ops-center/issues/28)). More in [Schedules](Schedules.md#stored-on-device-experimental).
 
 ### Schedules stop when I close the app or turn off my laptop
 

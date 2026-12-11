@@ -9,7 +9,7 @@ Wemo Ops Center works with Belkin Wemo **Wi-Fi** devices that use Wemo's local n
 | Type | Examples (model numbers) | On/off | Extra | Status |
 |---|---|---|---|---|
 | Wemo Mini Smart Plug | F7C063 | Yes | | **Tested** (firmware `WeMo_WW_2.00.11565.PVT-OWRT-SNSV2`) |
-| Wemo Smart Plug, Outdoor Plug and other plugs | F7C027, WSP080, WSP090 | Yes | | Expected to work (supported by pywemo); not tested by the maintainer |
+| Wemo Smart Plug, Outdoor Plug and other plugs | F7C027, WSP080, WSP090 | Yes | | Expected to work (supported by pywemo); not tested by the maintainer. WSP080 reported working by a user, except schedules stored on the device ([#43](https://github.com/qrussell/wemo-ops-center/issues/43)) |
 | Wemo Insight Smart Plug | F7C029 | Yes | Power now (W) and today's energy (kWh) | Power readings tested with a **simulated** Insight only; please report |
 | Wemo Light Switch, 3-Way Light Switch | F7C030, WLS040, WLS0403 | Yes | | Expected to work (supported by pywemo); not tested by the maintainer |
 | Wemo Dimmer | F7C059, WDS060 | Yes | Brightness 0–100% | Supported since v5.3.0; not tested on real hardware by the maintainer. Min/max brightness can't be set (see below) |
@@ -34,8 +34,9 @@ Wemo Ops Center works with Belkin Wemo **Wi-Fi** devices that use Wemo's local n
 
 | Firmware | Model | What we know |
 |---|---|---|
-| `WeMo_WW_2.00.11565.PVT-OWRT-SNSV2` | Wemo Mini | Control, provisioning and clock sync work. The device clock can't be read (the app can set it but not show it). Rules **can be stored but never ran** in tests, with a correct clock, after a power cycle, local-time and UTC rules (Nov 2026). Use schedules run by Wemo Ops. |
+| `WeMo_WW_2.00.11565.PVT-OWRT-SNSV2` | Wemo Mini | Control, provisioning and clock sync work. The device clock can't be read (the app can set it but not show it). Schedules stored on the device **run on time** with v5.6.1 or newer (Dec 2026). Rules saved by v5.6.0 never ran. |
 | `2.00.11851` | F7C027 | A user reported stored rules still running without the cloud ([pywemo #773](https://github.com/pywemo/pywemo/issues/773)). Not confirmed with Wemo Ops Center. |
+| `WEMO_WW_4.00.x.PVT-RTOS-SNSV4` | WSP080 | Control, provisioning, rename and clock sync work ([#43](https://github.com/qrussell/wemo-ops-center/issues/43)). Rules from the old Wemo app keep running, but the firmware has no way to read them and refuses new ones, so **Stored on Device can't be used**. |
 
 Dimmers: the minimum and maximum brightness range can't be changed from Wemo Ops Center; the slider always covers 0–100%.
 

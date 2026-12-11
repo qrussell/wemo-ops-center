@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark" data-theme="dark" data-version="v5.6.0">
+<html lang="en" class="dark" data-theme="dark" data-version="v5.6.1">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -463,7 +463,7 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
             <span class="wo-w-3 wo-h-3 wo-rounded-full wo-bg-rose-500/80"></span>
             <span class="wo-w-3 wo-h-3 wo-rounded-full wo-bg-amber-400/80"></span>
             <span class="wo-w-3 wo-h-3 wo-rounded-full wo-bg-emerald-500/80"></span>
-            <span id="simWindowTitle" class="wo-ml-3 wo-font-mono wo-text-xs wo-text-slate-400">wemo-ops-center <span class="wo-js-version">v5.6.0</span> — Local LAN Console</span>
+            <span id="simWindowTitle" class="wo-ml-3 wo-font-mono wo-text-xs wo-text-slate-400">wemo-ops-center <span class="wo-js-version">v5.6.1</span> — Local LAN Console</span>
           </div>
           <div class="wo-flex wo-items-center wo-gap-4 wo-text-xs wo-font-mono">
             <span class="wo-flex wo-items-center wo-gap-1.5 wo-text-emerald-400">
@@ -1158,7 +1158,7 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
               <tr class="wo-border-b wo-border-slate-800/70">
                 <th scope="row" class="wo-px-5 wo-py-4 wo-font-semibold wo-text-white wo-align-top">Dibby Wemo Manager</th>
                 <td class="wo-px-5 wo-py-4 wo-align-top">Another local manager that can also store schedules on the plug.</td>
-                <td class="wo-px-5 wo-py-4 wo-align-top">Both hit the same firmware limit: since the cloud shutdown, schedules stored on the plug may never run. Wemo Ops Center can run them itself instead.</td>
+                <td class="wo-px-5 wo-py-4 wo-align-top">Both store schedules on the plug. Wemo Ops Center saves them in the same layout as the old Wemo app, so they run without the cloud, and it can also run schedules itself.</td>
               </tr>
               <tr>
                 <th scope="row" class="wo-px-5 wo-py-4 wo-font-semibold wo-text-white wo-align-top">Belkin Wemo app</th>
@@ -1425,7 +1425,7 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
           <div class="wo-font-mono wo-text-xs wo-text-amber-400 wo-mb-2">KNOWN LIMITS</div>
           <h3 class="wo-text-lg wo-font-bold wo-text-white wo-mb-3">What It Can't Do (Yet)</h3>
           <ul class="wo-space-y-2 wo-text-sm wo-text-slate-300 wo-leading-relaxed">
-            <li>Schedules stored on the plug are experimental: on some firmware they never run. Schedules run by Wemo Ops are the reliable default.</li>
+            <li>Schedules stored on the plug are experimental: confirmed on a Wemo Mini, untested on other models, and not possible on RTOS firmware (WSP080). Schedules run by Wemo Ops are the reliable default.</li>
             <li>Docker Desktop can't discover devices; run the image on a Linux host with host networking.</li>
             <li>Insight power readings are tested on simulated devices only, and dimmer min/max brightness isn't supported.</li>
             <li>Downloads aren't code-signed, so Windows SmartScreen and macOS warn on first launch. Download only from <a href="https://github.com/qrussell/wemo-ops-center/releases/latest" target="_top" class="wo-text-emerald-400 hover:wo-underline">GitHub Releases</a>.</li>
@@ -1832,7 +1832,7 @@ label();})();</script>
   <script>
   (function () {
     'use strict';
-    var VERSION = document.documentElement.getAttribute('data-version') || 'v5.6.0';
+    var VERSION = document.documentElement.getAttribute('data-version') || 'v5.6.1';
     document.querySelectorAll('.wo-js-version').forEach(function (el) { el.textContent = VERSION; });
 
     // =========================================================================
