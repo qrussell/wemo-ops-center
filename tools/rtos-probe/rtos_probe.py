@@ -134,7 +134,12 @@ def ssdp_discover(wait=4):
     for _ in range(2):
         netlog(">>", "SSDP M-SEARCH to 239.255.255.250:1900 (ST urn:Belkin:service:basicevent:1)",
                body=msg)
-        s.sendto(msg, ("239.255.255.250", 1900))
+        try:
+            s.sendto(msg, ("239.255.255.250", 1900))
+        except OSError as e:  # no multicast route (e.g. VPN, no network): fall back to IP addresses
+            netlog("<<", f"SSDP search could not be sent: {e}")
+            s.close()
+            return []
     end = time.monotonic() + wait
     while time.monotonic() < end:
         try:
