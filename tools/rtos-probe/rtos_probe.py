@@ -219,7 +219,8 @@ def probe(base, write_tests):
     for sid, (stype, ctrl, scpd) in svcs.items():
         c, d = http("GET", base + scpd)
         d = d.decode("utf-8", errors="replace")
-        say(f"{sid} ({stype}, {ctrl}): HTTP {c} actions={re.findall(r'<action>\s*<name>([^<]+)</name>', d)}")
+        actions = re.findall(r"<action>\s*<name>([^<]+)</name>", d)
+        say(f"{sid} ({stype}, {ctrl}): HTTP {c} actions={actions}")
         if sid in ("rules1", "basicevent1"):
             say(d)
 
@@ -261,6 +262,10 @@ def probe(base, write_tests):
 
     say("\n== HTTP paths where a rules file could be")
     for port in sorted({int(base.rsplit(":", 1)[1])} | set(PORTS)):
+        c, _ = http("GET", f"http://{ip}:{port}/setup.xml")
+        if c is None:  # nothing listening: skip this port's paths (Windows waits ~2 s per refused try)
+            say(f"  :{port} -> no answer, port skipped")
+            continue
         for path in ("/rules.db", "/rules.zip", "/rules.json", "/rules", "/rule.db", "/temppluginRules.db",
                      "/schedule", "/schedules", "/pluginpres.html", "/status", "/info"):
             c, d = http("GET", f"http://{ip}:{port}{path}")
