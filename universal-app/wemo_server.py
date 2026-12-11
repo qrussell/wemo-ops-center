@@ -440,37 +440,45 @@ def poller_loop():
                         except: pass
         time.sleep(2)
 
+def schedule_trigger_time(job, today_str, solar):
+    """'HH:MM' at which a schedule job fires today, or "" if it can't be worked
+    out (sunrise/sunset job without solar times, bad offset)."""
+    if job.get('type') == "Time (Fixed)": return job.get('value') or ""
+    if not solar: return ""
+    base = solar['sunrise'] if job.get('type') == "Sunrise" else solar['sunset']
+    try:
+        dt = datetime.datetime.strptime(f"{today_str} {base}", "%Y-%m-%d %H:%M")
+        return (dt + datetime.timedelta(minutes=int(job['value']) * int(job.get('offset_dir', 1)))).strftime("%H:%M")
+    except Exception: return ""
+
+def run_due_schedules(now, solar):
+    """Run every schedule job due at now (a datetime) that hasn't run today.
+    Returns True if any job ran (schedules.json was updated)."""
+    today_str = now.strftime("%Y-%m-%d"); weekday = now.weekday(); current_hhmm = now.strftime("%H:%M")
+    current_schedules = load_json(SCHEDULE_FILE, []); schedule_modified = False
+    for job in current_schedules:
+        job_days = job.get('days', [])
+        if not job_days or weekday not in job_days: continue
+        trigger_time = schedule_trigger_time(job, today_str, solar)
+        if trigger_time and trigger_time == current_hhmm and job.get('last_run') != today_str:
+            for entry in find_schedule_targets(job['device']):
+                if not entry.get("obj"): continue
+                dev = entry["obj"]
+                try:
+                    action = job['action']
+                    if action == "Turn ON": dev.on()
+                    elif action == "Turn OFF": dev.off()
+                    elif action == "Toggle": dev.toggle()
+                    entry['state'] = dev.get_state(force_update=True)
+                    logger.info(f"Executed Schedule: {job['device']} ({entry.get('ip')}) -> {action}")
+                except Exception as e: logger.error(f"Failed to execute schedule for {job['device']} ({entry.get('ip')}): {e}")
+            job['last_run'] = today_str; schedule_modified = True
+    if schedule_modified: save_json(SCHEDULE_FILE, current_schedules)
+    return schedule_modified
+
 def scheduler_loop():
     while True:
-        try:
-            now = datetime.datetime.now(); today_str = now.strftime("%Y-%m-%d"); weekday = now.weekday(); current_hhmm = now.strftime("%H:%M")
-            solar = get_solar_times()
-            current_schedules = load_json(SCHEDULE_FILE, []); schedule_modified = False
-            for job in current_schedules:
-                job_days = job.get('days', [])
-                if not job_days or weekday not in job_days: continue
-                trigger_time = ""
-                if job['type'] == "Time (Fixed)": trigger_time = job['value']
-                elif solar:
-                    base = solar['sunrise'] if job['type'] == "Sunrise" else solar['sunset']
-                    try:
-                        dt = datetime.datetime.strptime(f"{today_str} {base}", "%Y-%m-%d %H:%M")
-                        trigger_time = (dt + datetime.timedelta(minutes=int(job['value']) * int(job.get('offset_dir', 1)))).strftime("%H:%M")
-                    except: continue
-                if trigger_time == current_hhmm and job.get('last_run') != today_str:
-                    for entry in find_schedule_targets(job['device']):
-                        if not entry.get("obj"): continue
-                        dev = entry["obj"]
-                        try:
-                            action = job['action']
-                            if action == "Turn ON": dev.on()
-                            elif action == "Turn OFF": dev.off()
-                            elif action == "Toggle": dev.toggle()
-                            entry['state'] = dev.get_state(force_update=True)
-                            logger.info(f"Executed Schedule: {job['device']} ({entry.get('ip')}) -> {action}")
-                        except Exception as e: logger.error(f"Failed to execute schedule for {job['device']} ({entry.get('ip')}): {e}")
-                    job['last_run'] = today_str; schedule_modified = True
-            if schedule_modified: save_json(SCHEDULE_FILE, current_schedules)
+        try: run_due_schedules(datetime.datetime.now(), get_solar_times())
         except Exception as e: logger.error(f"Scheduler error: {e}")
         time.sleep(30)
 
@@ -572,9 +580,14 @@ def api_schedules():
     current = load_json(SCHEDULE_FILE, [])
     if request.method == 'GET': return jsonify(current)
     if request.method == 'POST':
-        data = request.json
+        data = request.json or {}
+        # Unique even when several schedules arrive in the same second (the web
+        # app replays its offline queue in one go): DELETE removes by id.
+        taken = {x.get('id') for x in current if isinstance(x, dict)}
+        new_id = int(time.time())
+        while new_id in taken: new_id += 1
         new_job = {
-            "id": int(time.time()),
+            "id": new_id,
             "device": data.get('device'),
             "type": data.get('type'),
             "action": data.get('action'),
@@ -586,7 +599,9 @@ def api_schedules():
         current.append(new_job); save_json(SCHEDULE_FILE, current)
         return jsonify({"status": "added", "id": new_job['id']})
     if request.method == 'DELETE':
-        jid = int(request.args.get('id')); current = [x for x in current if x['id'] != jid]; save_json(SCHEDULE_FILE, current)
+        try: jid = int(request.args.get('id'))
+        except (TypeError, ValueError): return jsonify({"status": "error", "error": "id must be a number"}), 400
+        current = [x for x in current if x['id'] != jid]; save_json(SCHEDULE_FILE, current)
         return jsonify({"status": "deleted"})
 
 if __name__ == "__main__":
