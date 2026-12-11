@@ -285,6 +285,11 @@ def fetch(dev):
         except Exception as e:
             raise RulesError(f"Couldn't download the plug's rules: {e}. Nothing was changed.")
     if not content:
+        # A plug at version 0 has no rules. Above 0 it should have a rules file, so
+        # a missing path or an empty download must not be read as "no rules":
+        # writing after that would replace every rule on the plug.
+        if version > 0:
+            raise RulesError(f"The plug reports rules (version {version}) but didn't send them. Nothing was changed.")
         return {"version": version, "db": None, "inner": DB_NAME_IN_ZIP, "zip": None}
     try:
         inner, db = _unzip_db(content)
