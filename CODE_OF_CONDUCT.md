@@ -29,7 +29,7 @@ Examples of unacceptable behaviour:
 
 ## Scope
 
-This applies in all project spaces (issues, pull requests, Discussions, the wiki and the GitHub and GitLab repositories) and when someone represents the project elsewhere.
+This applies in all project spaces (issues, pull requests, Discussions, the Wemo Ops Center channels on Discord, the wiki and the GitHub and GitLab repositories) and when someone represents the project elsewhere.
 
 ## Reporting and enforcement
 

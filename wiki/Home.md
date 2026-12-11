@@ -33,7 +33,7 @@ These pages are for Wemo Ops Center **v5.6.2**. For what changed in each version
 * [Troubleshooting](Troubleshooting.md): devices not found, the mobile app won't open, schedules at the wrong time, installer warnings.
 * [FAQ](FAQ.md)
 * [Uninstall](Uninstall.md)
-* Still stuck? Ask in [Discussions](https://github.com/qrussell/wemo-ops-center/discussions) or [open an issue](https://github.com/qrussell/wemo-ops-center/issues/new/choose).
+* Still stuck? Ask in **#wemo-support** on [Discord](https://discord.gg/WSqtCMS9bq), in [Discussions](https://github.com/qrussell/wemo-ops-center/discussions), or [open an issue](https://github.com/qrussell/wemo-ops-center/issues/new/choose).
 
 ## Security in one line
 

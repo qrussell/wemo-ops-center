@@ -62,7 +62,7 @@ Saved Wi-Fi profiles (`wifi_profiles.json`) are stored in your user's app data f
 
 ### How do I report a bug or ask for a feature?
 
-[Open an issue](https://github.com/qrussell/wemo-ops-center/issues/new/choose) using the forms. For questions and ideas, use [Discussions](https://github.com/qrussell/wemo-ops-center/discussions). Security problems go [privately](https://github.com/qrussell/wemo-ops-center/security/policy).
+[Open an issue](https://github.com/qrussell/wemo-ops-center/issues/new/choose) using the forms. For questions and ideas, use [Discussions](https://github.com/qrussell/wemo-ops-center/discussions) or chat on [Discord](https://discord.gg/WSqtCMS9bq). Security problems go [privately](https://github.com/qrussell/wemo-ops-center/security/policy).
 
 ### Can I contribute?
 

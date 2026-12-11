@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Start with the section that matches what you see. If nothing here helps, ask in [Discussions](https://github.com/qrussell/wemo-ops-center/discussions) or [open a bug report](https://github.com/qrussell/wemo-ops-center/issues/new/choose) with your version, edition, operating system, device model and firmware, and the log.
+Start with the section that matches what you see. If nothing here helps, ask in **#wemo-support** on [Discord](https://discord.gg/WSqtCMS9bq) or in [Discussions](https://github.com/qrussell/wemo-ops-center/discussions), or [open a bug report](https://github.com/qrussell/wemo-ops-center/issues/new/choose) with your version, edition, operating system, device model and firmware, and the log.
 
 ## Where the logs are
 

@@ -22,4 +22,5 @@
 * [Releases](https://github.com/qrussell/wemo-ops-center/releases)
 * [Changelog](https://github.com/qrussell/wemo-ops-center/blob/main/CHANGELOG.md)
 * [Discussions](https://github.com/qrussell/wemo-ops-center/discussions)
+* [Discord](https://discord.gg/WSqtCMS9bq)
 * [Report a bug](https://github.com/qrussell/wemo-ops-center/issues/new/choose)

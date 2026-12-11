@@ -15,7 +15,7 @@ GitHub issue or PR  →  maintainer applies it on GitLab (primary)  →  merge r
 
 - **The primary repository is on the maintainer's GitLab.** This GitHub repository is a read-only **mirror** of its `main` branch and tags. Anything merged directly on GitHub is overwritten by the next mirror push.
 - **You contribute on GitHub as usual:** open an issue, or a pull request against `main`. The maintainer reviews it here, then carries the change to GitLab as a merge request with you credited as the author (`Co-authored-by`). Your PR is closed with a link to the release that ships it.
-- **Questions, ideas and smart home talk:** [Discussions](https://github.com/qrussell/wemo-ops-center/discussions).
+- **Questions, ideas and smart home talk:** [Discussions](https://github.com/qrussell/wemo-ops-center/discussions), or chat on [Discord](https://discord.gg/WSqtCMS9bq) (#wemo-support for help).
 - **Bugs, feature requests and device reports:** [GitHub issues](https://github.com/qrussell/wemo-ops-center/issues/new/choose), using the forms. Include the app version, edition (desktop app, background service, Docker, HOOBS helper), operating system, and for device problems the Wemo model and firmware version.
 - **Security problems: don't open an issue or PR.** Report privately as described in [SECURITY.md](SECURITY.md).
 
