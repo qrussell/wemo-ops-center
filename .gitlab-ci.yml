@@ -56,3 +56,66 @@ workflows:
           assert isinstance(data, dict) and data.get("jobs"), f"{path}: no jobs"
           print(f"ok {path}: {', '.join(data['jobs'])}")
       EOF
+
+# RTOS probe (tools/rtos-probe, issue 43): run the script and a PyInstaller build
+# against a simulated plug. Only when the tools or this file change.
+.probe-rules:
+  rules:
+    - changes:
+        - tools/**/*
+        - .gitlab-ci.yml
+        - .github/workflows/diagnostic-tool.yml
+
+probe-linux:
+  stage: check
+  extends: .probe-rules
+  script:
+    - apt-get update -qq && apt-get install -y -qq binutils >/dev/null
+    - python tools/rtos-probe/ci_test.py
+    - pip install --quiet --disable-pip-version-check pyinstaller
+    - pyinstaller --noconfirm --clean --onedir --console --name rtos_probe --distpath dist --workpath build --specpath build tools/rtos-probe/rtos_probe.py
+    - python tools/rtos-probe/ci_test.py dist/rtos_probe/rtos_probe
+
+probe-python38:
+  stage: check
+  extends: .probe-rules
+  image: python:3.8-slim
+  script:
+    # The README promises Python 3.8+ for the plain script
+    - python tools/rtos-probe/ci_test.py
+
+# Quentin's own Windows runner (tag "windows", shell executor). Uses a private
+# Python from the NuGet "python" package, so nothing is installed on the machine.
+probe-windows:
+  stage: check
+  extends: .probe-rules
+  tags: [windows]
+  variables:
+    PY_VERSION: "3.12.8"
+  script:
+    - |
+      $ErrorActionPreference = "Stop"
+      $ProgressPreference = "SilentlyContinue"
+      $py = Join-Path $env:CI_PROJECT_DIR ".py\tools\python.exe"
+      if (-not (Test-Path $py)) {
+        Invoke-WebRequest "https://www.nuget.org/api/v2/package/python/$env:PY_VERSION" -OutFile python.zip
+        Expand-Archive python.zip -DestinationPath .py -Force
+      }
+      & $py --version
+      & $py tools\rtos-probe\ci_test.py
+      if ($LASTEXITCODE -ne 0) { throw "script test failed" }
+      if (-not (Test-Path (Join-Path $env:CI_PROJECT_DIR ".py\tools\Lib\site-packages\pip"))) { & $py -m ensurepip --upgrade }
+      & $py -m pip install --quiet --disable-pip-version-check pyinstaller
+      if ($LASTEXITCODE -ne 0) { throw "pip failed" }
+      & $py -m PyInstaller --noconfirm --clean --onedir --console --name rtos_probe --distpath dist --workpath build --specpath build tools\rtos-probe\rtos_probe.py
+      if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
+      & $py tools\rtos-probe\ci_test.py dist\rtos_probe\rtos_probe.exe
+      if ($LASTEXITCODE -ne 0) { throw "exe test failed" }
+      Get-ChildItem dist\rtos_probe -Filter rtos-probe-* | Remove-Item -Recurse -Force
+  cache:
+    key: python-windows-$PY_VERSION
+    paths: [.py/]
+  artifacts:
+    name: rtos_probe-windows-test-build
+    paths: [dist/rtos_probe/]
+    expire_in: 1 week

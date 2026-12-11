@@ -321,13 +321,28 @@ def main():
     VERBOSE = a.verbose
     interactive = not a.ips and getattr(sys, "frozen", False)
 
+    for stream in (sys.stdout, sys.stderr):
+        try:  # a Windows console can't print every character a plug may send
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    OUT_DIR = os.path.join(app_dir(), f"rtos-probe-{stamp}")
-    try:
-        os.makedirs(OUT_DIR, exist_ok=True)
-    except OSError:
-        OUT_DIR = os.path.join(os.path.expanduser("~"), f"rtos-probe-{stamp}")
-        os.makedirs(OUT_DIR, exist_ok=True)
+    OUT_DIR = ""
+    for parent in (app_dir(), os.path.expanduser("~")):
+        for n in range(1, 100):
+            path = os.path.join(parent, f"rtos-probe-{stamp}" + (f"-{n}" if n > 1 else ""))
+            if os.path.exists(path):
+                continue
+            try:
+                os.makedirs(path)
+                OUT_DIR = path
+            except OSError:
+                pass
+            break
+        if OUT_DIR:
+            break
+    if not OUT_DIR:
+        sys.exit("Can't create a results folder next to the program or in your home folder.")
     NETLOG = open(os.path.join(OUT_DIR, "network.log"), "w", encoding="utf-8")
     say(f"Wemo RTOS probe {TOOL_VERSION} | {datetime.datetime.now().astimezone().isoformat()} | "
         f"Python {sys.version.split()[0]} | {sys.platform}")

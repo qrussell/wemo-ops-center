@@ -12,6 +12,10 @@ It is **not part of Wemo Ops Center** and is not needed to use it.
 rtos_probe.exe 192.168.1.50 192.168.1.51
 ```
 
+**macOS:** unzip `rtos_probe-macos-apple-silicon.zip` (M1 or newer) or `rtos_probe-macos-intel.zip`. The program isn't signed, so macOS blocks it at first: in Terminal, run `xattr -dr com.apple.quarantine rtos_probe`, then `./rtos_probe/rtos_probe`. The Python script below avoids this.
+
+**Linux (x86-64):** `tar xzf rtos_probe-linux-x86_64.tar.gz`, then `./rtos_probe/rtos_probe`.
+
 **Any system with Python 3.8 or newer:** `python rtos_probe.py`, or `python rtos_probe.py 192.168.1.50`. It needs nothing beyond Python itself.
 
 Add `--verbose` to print every request and reply in full on screen.

@@ -1,7 +1,8 @@
 name: Diagnostic Tool Pre-release
 
-# Builds a troubleshooting tool from tools/<name>/ for one or two users to run,
-# and attaches it to a DRAFT PRE-RELEASE. Not part of a Wemo Ops Center release:
+# Builds a troubleshooting tool from tools/<name>/ for Windows, Linux and macOS
+# (tested against tools/<name>/ci_test.py when present) and attaches it to a
+# DRAFT PRE-RELEASE. Not part of a Wemo Ops Center release:
 #   - tag format: diag-<tool>-<n>, e.g. diag-rtos-probe-1 (no "v" prefix, so
 #     release.yml doesn't run and the app's update check never matches it);
 #   - pre-releases are skipped by the update check, the Discord announcement
@@ -24,15 +25,26 @@ permissions:
   contents: read
 
 jobs:
-  windows:
-    name: Windows build
-    runs-on: windows-latest
+  build:
+    name: Build and test (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: windows, runner: windows-latest, pack: zip }
+          # Ubuntu 22.04 (glibc 2.35), so the binary also runs on Debian 12 and Raspberry Pi OS x86 boxes
+          - { label: linux-x86_64, runner: ubuntu-22.04, pack: tar }
+          - { label: macos-apple-silicon, runner: macos-15, pack: zip }
+          - { label: macos-intel, runner: macos-15-intel, pack: zip }
+    runs-on: ${{ matrix.runner }}
     outputs:
       tool: ${{ steps.t.outputs.tool }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - id: t
-        shell: bash
         run: |
           if [[ "$GITHUB_REF" == refs/tags/diag-* ]]; then
             # diag-rtos-probe-1 -> rtos-probe
@@ -45,30 +57,41 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Build
-        shell: bash
+      - name: Build and test
         run: |
           TOOL="${{ steps.t.outputs.tool }}"
-          SCRIPT=$(ls tools/$TOOL/*.py | head -1)
+          SCRIPT=$(ls tools/$TOOL/*.py | grep -v -e mock_ -e ci_test | head -1)
           NAME=$(basename "$SCRIPT" .py)
+          # Tests run against a simulated device when the tool has one (tools/<tool>/ci_test.py)
+          if [ -f "tools/$TOOL/ci_test.py" ]; then python "tools/$TOOL/ci_test.py"; fi
           python -m pip install --quiet --disable-pip-version-check pyinstaller
           # One folder, not --onefile: one-file executables trip Microsoft Defender (#33)
-          pyinstaller --noconfirm --clean --onedir --console --name "$NAME" "$SCRIPT"
+          pyinstaller --noconfirm --clean --onedir --console --name "$NAME" --distpath dist --workpath build --specpath build "$SCRIPT"
+          EXE="dist/$NAME/$NAME"; [ -f "$EXE.exe" ] && EXE="$EXE.exe"
+          if [ -f "tools/$TOOL/ci_test.py" ]; then python "tools/$TOOL/ci_test.py" "$EXE"; fi
+          find "dist/$NAME" -maxdepth 1 -name "${NAME//_/-}-*" -exec rm -rf {} +
           cp "tools/$TOOL/README.md" "dist/$NAME/README.md"
           mkdir -p out
-          (cd dist && 7z a -tzip "../out/${NAME}-windows.zip" "$NAME" >/dev/null)
-          cp "$SCRIPT" tools/$TOOL/README.md out/
+          if [ "${{ matrix.pack }}" = tar ]; then
+            tar -C dist -czf "out/${NAME}-${{ matrix.label }}.tar.gz" "$NAME"
+          elif [ "$RUNNER_OS" = Windows ]; then
+            (cd dist && 7z a -tzip "../out/${NAME}-${{ matrix.label }}.zip" "$NAME" >/dev/null)
+          else
+            (cd dist && zip -qry "../out/${NAME}-${{ matrix.label }}.zip" "$NAME")
+          fi
+          if [ "${{ matrix.label }}" = linux-x86_64 ]; then cp "$SCRIPT" "tools/$TOOL/README.md" out/; fi
           ls -la out
       - uses: actions/upload-artifact@v4
         with:
-          name: diag-tool
+          name: diag-${{ matrix.label }}
           path: out/*
           if-no-files-found: error
 
   release:
     name: Draft pre-release
-    needs: windows
-    if: startsWith(github.ref, 'refs/tags/diag-')
+    needs: build
+    # Runs if at least one platform built, so the draft gets what did build
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/diag-') && needs.build.outputs.tool != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -78,13 +101,14 @@ jobs:
           sparse-checkout: tools
       - uses: actions/download-artifact@v4
         with:
-          name: diag-tool
+          pattern: diag-*
           path: out
+          merge-multiple: true
       - name: Create or update draft pre-release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-          TOOL: ${{ needs.windows.outputs.tool }}
+          TOOL: ${{ needs.build.outputs.tool }}
         run: |
           cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt && cd ..
           NOTES="tools/$TOOL/RELEASE_NOTES.md"
