@@ -3,7 +3,7 @@ Welcome to Wemo Ops. We offer three ways to manage your smart home, depending on
 
 ![Wemo Ops Center Dashboard](assets/wemo-ops.png)
 
-![Version](https://img.shields.io/badge/version-v5.6.1-blue)
+![Version](https://img.shields.io/badge/version-v5.6.2-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Raspberry%20Pi-lightgrey)
 [![MCP](https://img.shields.io/badge/MCP-Server-blue)](https://modelcontextprotocol.io)
 [![AI Integration](https://img.shields.io/badge/AI-Integration-purple)](https://modelcontextprotocol.io)
@@ -17,7 +17,9 @@ Wemo Ops Center is a completely local, offline provisioning and automation suite
 * Belkin Wemo local control setup
 * Wemo troubleshooting and Wi-Fi provisioning
 
-> **New in v5.6.1:** schedules stored on the plug now actually switch it ([#28](https://github.com/qrussell/wemo-ops-center/issues/28)). They are saved in the same layout as the old Wemo app, confirmed on a Wemo Mini. If you saved schedules to a plug with v5.6.0, delete them and save them again. See the [v5.6.1 release notes](release-notes/v5.6.1.md).
+> **New in v5.6.2:** the mobile web app keeps working when the server can't be reached. It shows your devices, schedules and settings as last seen, greys out switches, and sends schedule and setting changes once the server is back. See the [v5.6.2 release notes](release-notes/v5.6.2.md).
+>
+> v5.6.1: schedules stored on the plug now actually switch it ([#28](https://github.com/qrussell/wemo-ops-center/issues/28)). They are saved in the same layout as the old Wemo app, confirmed on a Wemo Mini. If you saved schedules to a plug with v5.6.0, delete them and save them again. See the [v5.6.1 release notes](release-notes/v5.6.1.md).
 >
 > v5.6.0 added schedules stored on the plug itself: **Automation** has two tabs, **Run by Wemo Ops** and **Stored on Device (experimental)**, and you can move a schedule between them ([release notes](release-notes/v5.6.0.md)).
 >
@@ -51,7 +53,7 @@ Wemo Ops Center is a completely local, offline provisioning and automation suite
 | **OS Support** | Windows, macOS (15+, Apple Silicon & Intel), Linux (Fedora/RHEL/Rocky, Ubuntu/Debian, Raspberry Pi OS) | Linux server, Raspberry Pi, Docker | Python 3.10+ (Any OS) |
 | **Repository** | This repo | This repo | [apiarya/wemo-mcp-server](https://github.com/apiarya/wemo-mcp-server) |
 | **Installation** | [Releases page](../../releases) or [`apt`/`dnf` repository](#-installation-linux) | [`apt`/`dnf` repository](#-installation-linux) or [Docker](#-docker) | `pip install wemo-mcp-server` |
-| **Version** | v5.6.1 | v5.6.1 | v1.1.0 (Latest) |
+| **Version** | v5.6.2 | v5.6.2 | v1.1.0 (Latest) |
 | **Key Benefit** | **Zero Setup.** Just launch and click. | **Set & Forget.** Automation never stops. | **Universal Protocol.** Works with any MCP host. |
 
 > **Note:** The MCP Server has been moved to its own dedicated repository at [apiarya/wemo-mcp-server](https://github.com/apiarya/wemo-mcp-server) for better discoverability and to follow MCP ecosystem best practices.
@@ -65,11 +67,11 @@ No Python installation required.
 
    | System | File |
    |---|---|
-   | Windows 10/11 | `WemoOps_Setup_v5.6.1.exe` |
-   | macOS 15 (Sequoia) or newer, Apple Silicon (M1–M4) | `WemoOps_5.6.1-1_macos15-apple-silicon.dmg` |
-   | macOS 15 (Sequoia) or newer, Intel | `WemoOps_5.6.1-1_macos15-intel.dmg` |
-   | macOS 26 (Tahoe), Apple Silicon | `WemoOps_5.6.1-1_macos26-apple-silicon.dmg` |
-   | macOS 26 (Tahoe), Intel | `WemoOps_5.6.1-1_macos26-intel.dmg` |
+   | Windows 10/11 | `WemoOps_Setup_v5.6.2.exe` |
+   | macOS 15 (Sequoia) or newer, Apple Silicon (M1–M4) | `WemoOps_5.6.2-1_macos15-apple-silicon.dmg` |
+   | macOS 15 (Sequoia) or newer, Intel | `WemoOps_5.6.2-1_macos15-intel.dmg` |
+   | macOS 26 (Tahoe), Apple Silicon | `WemoOps_5.6.2-1_macos26-apple-silicon.dmg` |
+   | macOS 26 (Tahoe), Intel | `WemoOps_5.6.2-1_macos26-intel.dmg` |
    | Linux | Use the [package repository](#-installation-linux) (recommended), or download the `.deb` / `.rpm` |
 
 2. **Provisioner:** Follow the on-screen instructions to scan for and configure your Wemo devices.
@@ -226,6 +228,7 @@ Choose the device in the **Device** list at the top of the page; all the buttons
 * **Manage Schedules:** Create and delete fixed-time and sunrise/sunset schedules from your phone.
 * **Add to Home Screen:** Install it on your phone's home screen like an app ([how](https://github.com/qrussell/wemo-ops-center/wiki/Mobile-Web-App#add-it-to-your-home-screen)).
 * **Dimmers and Insight Plugs:** Set brightness with a slider; see an Insight plug's current draw and today's energy use.
+* **Server Offline?** The app keeps showing your devices, schedules and settings with a **Can't reach Wemo Ops Server** banner, greys out switches, and saves schedule and setting changes on the phone until the server is back.
 * **Device Clocks:** **Setup → Sync Clocks Now** sets the clock on every device, and **Keep device clocks in sync (daily)** does it once a day.
 * **Remote Server:** Already running Wemo Ops Server on a Raspberry Pi, NAS or in Docker? In the desktop app, go to **Settings → Background Service**, turn off "Use the background service on this computer" and enter the server's address (e.g. `homelab.local:5050`). Schedules, scans and the QR code then use that server. The server has no login: keep it on your home network and don't port-forward it.
 
