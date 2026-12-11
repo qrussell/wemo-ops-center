@@ -194,3 +194,36 @@ input[type=range]::-webkit-slider-runnable-track {
   background: #333;
   color: #aaa;
 }
+/* Server unreachable: keep showing the last data, but switches can't work */
+.offline-banner {
+  background: #92400e;
+  color: #fff;
+  padding: 10px 20px;
+  font-size: 0.9rem;
+}
+.pending-note {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  color: var(--subtext);
+  padding: 8px 20px;
+  font-size: 0.85rem;
+}
+[hidden] {
+  display: none !important;
+}
+body.offline .btn-toggle,
+body.offline input[type=range] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+body.offline #device-list .card {
+  opacity: 0.85;
+}
+.card.pending {
+  border-style: dashed;
+}
+.pending-label {
+  font-size: 0.75rem;
+  color: #d97706;
+  margin-top: 4px;
+}

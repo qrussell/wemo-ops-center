@@ -22,18 +22,142 @@ function nav(id) {
 }
 
 // --- API & DATA ---
+// Every request times out, so a server that went to sleep shows up as
+// "unreachable" within a few seconds instead of hanging the page.
+const REQUEST_TIMEOUT_MS = 5000;
+async function request(ep, opts = {}) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    // A network failure or timeout throws (server unreachable). Any answer from
+    // the server, even an error page, counts as reached.
+    const res = await fetch("/api/" + ep, { ...opts, signal: ctrl.signal, cache: "no-store" });
+    try {
+      return await res.json();
+    } catch (e) {
+      return { status: "error", http_status: res.status };
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
 const API = {
-  get: async (ep) => (await fetch("/api/" + ep)).json(),
-  post: async (ep, d) =>
-    (
-      await fetch("/api/" + ep, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(d),
-      })
-    ).json(),
-  del: async (ep) => (await fetch("/api/" + ep, { method: "DELETE" })).json(),
+  get: (ep) => request(ep),
+  post: (ep, d) =>
+    request(ep, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(d),
+    }),
+  del: (ep) => request(ep, { method: "DELETE" }),
 };
+
+// --- OFFLINE SUPPORT ---
+// When the server can't be reached, keep showing the last devices, schedules
+// and settings (also saved on the phone), and say how old they are. Switches
+// and sliders are disabled: the browser can't reach the plugs without the
+// server, and a light switching on hours after a tap would be a surprise.
+// Schedule and setting changes are saved on the phone and sent, in order,
+// when the server is back.
+const CACHE_KEY = "wemoOps.cache";
+const QUEUE_KEY = "wemoOps.queue";
+let serverOnline = null; // null until the first answer
+let lastUpdated = null;
+
+function loadStored(key, fallback) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key));
+    return v == null ? fallback : v;
+  } catch (e) {
+    return fallback;
+  }
+}
+function store(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+function saveCache() {
+  lastUpdated = Date.now();
+  store(CACHE_KEY, { devices: cachedDevices, schedules: cachedSchedules, settings: currentSettings, at: lastUpdated });
+}
+
+let pendingQueue = loadStored(QUEUE_KEY, []);
+function saveQueue() { store(QUEUE_KEY, pendingQueue); }
+
+// Send a change now, or keep it for later if the server can't be reached.
+async function sendOrQueue(op) {
+  if (serverOnline !== false && pendingQueue.length === 0) {
+    try {
+      return await API[op.method](op.ep, op.body);
+    } catch (e) {
+      setOnline(false);
+    }
+  }
+  op.queuedAt = Date.now();
+  pendingQueue.push(op);
+  saveQueue();
+  updatePendingNote();
+  return { status: "queued" };
+}
+
+let flushing = false;
+async function flushQueue() {
+  if (flushing || !pendingQueue.length) return;
+  flushing = true;
+  try {
+    while (pendingQueue.length) {
+      const op = pendingQueue[0];
+      try {
+        await API[op.method](op.ep, op.body);
+      } catch (e) {
+        setOnline(false);
+        return; // try again on the next successful poll
+      }
+      pendingQueue.shift();
+      saveQueue();
+    }
+    await loadSettings();
+  } finally {
+    flushing = false;
+    updatePendingNote();
+  }
+}
+
+function timeText(ms) {
+  const d = new Date(ms);
+  const sameDay = d.toDateString() === new Date().toDateString();
+  return (sameDay ? "" : d.toLocaleDateString() + " ") + d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+function setOnline(on) {
+  if (serverOnline === on) return;
+  serverOnline = on;
+  document.body.classList.toggle("offline", !on);
+  const badge = document.getElementById("scan-status");
+  if (!on) badge.textContent = "Offline";
+  const state = document.getElementById("server-state");
+  if (state) state.textContent = on ? "Server Online" : "Server Unreachable";
+  updateOfflineBanner();
+}
+
+function updateOfflineBanner() {
+  const banner = document.getElementById("offline-banner");
+  if (!banner) return;
+  banner.hidden = serverOnline !== false;
+  const when = lastUpdated ? ` Showing devices as of ${timeText(lastUpdated)}.` : "";
+  document.getElementById("offline-text").textContent =
+    `Can't reach Wemo Ops Server.${when} Switches work again when it's back.`;
+  updatePendingNote();
+}
+
+function updatePendingNote() {
+  const note = document.getElementById("pending-note");
+  if (!note) return;
+  const n = pendingQueue.length;
+  note.hidden = n === 0;
+  note.textContent = n === 1
+    ? "1 change is waiting to be sent to the server."
+    : `${n} changes are waiting to be sent to the server.`;
+}
 
 // Device names and schedule fields come from the network: escape them before
 // they go into HTML so a device renamed to HTML can't run script here.
@@ -53,7 +177,16 @@ function powerText(d) {
 // --- DASHBOARD LOGIC ---
 async function updateDashboard() {
   try {
-    const data = await API.get("devices");
+    renderDevices(await API.get("devices"));
+    saveCache();
+  } catch (e) {
+    console.log("Poll error", e);
+    setOnline(false);
+  }
+}
+
+function renderDevices(data) {
+  {
     const list = document.getElementById("device-list");
     const sel = document.getElementById("s-dev");
 
@@ -63,7 +196,8 @@ async function updateDashboard() {
       return;
     }
 
-    if (data.length !== cachedDevices.length) {
+    const names = (list) => list.map((d) => d.name).sort().join("\n");
+    if (names(data) !== names(cachedDevices)) {
       list.innerHTML = "";
       sel.innerHTML = "";
       data
@@ -130,77 +264,148 @@ async function updateDashboard() {
       });
     }
     cachedDevices = data;
-  } catch (e) {
-    console.log("Poll error", e);
   }
 }
 
 async function toggle(n) {
+  if (serverOnline === false) return;
   const btn = document.getElementById("btn-" + n.replace(/\s+/g, "-"));
-  if (btn) {
-    const isNowOn = btn.innerText === "OFF";
-    btn.className = `btn btn-toggle ${isNowOn ? "on" : ""}`;
-    btn.innerText = isNowOn ? "ON" : "OFF";
+  const wasOn = btn && btn.classList.contains("on");
+  const show = (on) => {
+    if (!btn) return;
+    btn.className = `btn btn-toggle ${on ? "on" : ""}`;
+    btn.innerText = on ? "ON" : "OFF";
+  };
+  show(!wasOn);
+  try {
+    await API.post("toggle/" + encodeURIComponent(n));
+  } catch (e) {
+    show(wasOn); // the tap didn't reach the server: don't pretend it did
+    setOnline(false);
+    return;
   }
-  await API.post("toggle/" + encodeURIComponent(n));
   setTimeout(updateDashboard, 500);
 }
 
 // [NEW] Brightness Function
 async function setBrightness(name, val) {
+  if (serverOnline === false) return;
+  try {
     await API.post("brightness/" + encodeURIComponent(name), { level: val });
+  } catch (e) {
+    setOnline(false);
+  }
 }
 
 // --- SCHEDULE LOGIC ---
 async function updateSchedules() {
   try {
-    const data = await API.get("schedules");
-    if (JSON.stringify(data) === JSON.stringify(cachedSchedules)) return;
+    renderSchedules(await API.get("schedules"));
+    saveCache();
+  } catch (e) {
+    setOnline(false);
+  }
+}
 
-    const list = document.getElementById("sched-list");
-    list.innerHTML = "";
-    if (data.length === 0)
-      list.innerHTML =
-        '<div style="opacity:0.6; text-align:center; padding:20px;">No active rules.</div>';
+// The server's list, with changes still waiting to be sent applied on top.
+function withPending(list) {
+  let out = list.slice();
+  pendingQueue.forEach((op) => {
+    if (op.kind === "add-schedule") out.push({ ...op.body, id: op.localId, pending: true });
+    if (op.kind === "del-schedule") out = out.filter((s) => String(s.id) !== String(op.id));
+  });
+  return out;
+}
 
-    data.forEach((s) => {
-      let div = document.createElement("div");
-      div.className = "card flex";
-      div.innerHTML = `
-                        <div>
-                            <div style="font-weight:bold; color:var(--accent);">${escapeHtml(s.action)} ${escapeHtml(s.device)}</div>
-                            <div style="font-size:0.9rem; color:var(--subtext);">${escapeHtml(s.type)} ${escapeHtml(s.value)}</div>
-                        </div>
-                        <button class="btn btn-danger" style="padding:8px 12px;" data-id="${escapeHtml(s.id)}" onclick="delSched(this.dataset.id)">🗑️</button>`;
-      list.appendChild(div);
-    });
-    cachedSchedules = data;
-  } catch (e) {}
+let renderedSchedules = "";
+function renderSchedules(data) {
+  cachedSchedules = data;
+  const shown = withPending(data);
+  const key = JSON.stringify(shown);
+  if (key === renderedSchedules) return;
+  renderedSchedules = key;
+
+  const list = document.getElementById("sched-list");
+  list.innerHTML = "";
+  if (shown.length === 0)
+    list.innerHTML =
+      '<div style="opacity:0.6; text-align:center; padding:20px;">No active rules.</div>';
+
+  shown.forEach((s) => {
+    let div = document.createElement("div");
+    div.className = "card flex" + (s.pending ? " pending" : "");
+    div.innerHTML = `
+                      <div>
+                          <div style="font-weight:bold; color:var(--accent);">${escapeHtml(s.action)} ${escapeHtml(s.device)}</div>
+                          <div style="font-size:0.9rem; color:var(--subtext);">${escapeHtml(s.type)} ${escapeHtml(s.value)}</div>
+                          ${s.pending ? '<div class="pending-label">Waiting to sync</div>' : ""}
+                      </div>
+                      <button class="btn btn-danger" style="padding:8px 12px;" data-id="${escapeHtml(s.id)}" onclick="delSched(this.dataset.id)">🗑️</button>`;
+    list.appendChild(div);
+  });
 }
 
 async function addSchedule() {
-  await API.post("schedules", {
+  const body = {
     device: document.getElementById("s-dev").value,
     action: document.getElementById("s-action").value,
     type: document.getElementById("s-type").value,
     value: document.getElementById("s-val").value,
     days: [0, 1, 2, 3, 4, 5, 6],
-  });
-  updateSchedules();
-  alert("Schedule Added");
+  };
+  const r = await sendOrQueue({ kind: "add-schedule", method: "post", ep: "schedules", body, localId: "local-" + Date.now() });
+  if (r.status === "queued") {
+    renderSchedules(cachedSchedules || []);
+    alert("Server unreachable. The schedule is saved on this phone and will be added when the server is back.");
+  } else {
+    updateSchedules();
+    alert("Schedule Added");
+  }
 }
 
 async function delSched(id) {
-  if (confirm("Delete this rule?")) {
-    await API.del("schedules?id=" + encodeURIComponent(id));
-    updateSchedules();
+  if (!confirm("Delete this rule?")) return;
+  // A schedule that never reached the server: just drop it from the queue.
+  const local = pendingQueue.findIndex((op) => op.kind === "add-schedule" && op.localId === id);
+  if (local >= 0) {
+    pendingQueue.splice(local, 1);
+    saveQueue();
+    updatePendingNote();
+    renderSchedules(cachedSchedules || []);
+    return;
   }
+  const r = await sendOrQueue({ kind: "del-schedule", method: "del", ep: "schedules?id=" + encodeURIComponent(id), id });
+  if (r.status === "queued") renderSchedules(cachedSchedules || []);
+  else updateSchedules();
 }
 
 // --- SUBNET MANAGER LOGIC ---
 async function loadSettings() {
-  const s = await API.get("settings");
+  let s;
+  try {
+    s = await API.get("settings");
+  } catch (e) {
+    setOnline(false);
+    return;
+  }
   currentSettings = s;
+  applyPendingSettings();
+  renderSettings();
+  saveCache();
+}
+
+// Setting changes still waiting to be sent win over what the server last said.
+function applyPendingSettings() {
+  pendingQueue.forEach((op) => {
+    if (op.kind === "settings") Object.assign(currentSettings, op.body);
+  });
+}
+
+function saveSettings(update) {
+  return sendOrQueue({ kind: "settings", method: "post", ep: "settings", body: update });
+}
+
+function renderSettings() {
   if (!currentSettings.subnets) currentSettings.subnets = [];
   renderSubnetList();
   const pfs = document.getElementById("periodic-full-scan");
@@ -212,11 +417,15 @@ async function loadSettings() {
 async function toggleClockSync() {
   const on = document.getElementById("sync-device-clocks").checked;
   currentSettings.sync_device_clocks = on;
-  await API.post("settings", { sync_device_clocks: on });
+  await saveSettings({ sync_device_clocks: on });
 }
 
 async function syncClocksNow() {
   const lbl = document.getElementById("clock-sync-status");
+  if (serverOnline === false) {
+    lbl.textContent = "Server unreachable. Try again when it's back.";
+    return;
+  }
   lbl.textContent = "Syncing...";
   try {
     const r = await API.post("sync_clocks", {});
@@ -231,7 +440,7 @@ async function syncClocksNow() {
 async function togglePeriodicFullScan() {
   const on = document.getElementById("periodic-full-scan").checked;
   currentSettings.periodic_full_scan = on;
-  await API.post("settings", { periodic_full_scan: on });
+  await saveSettings({ periodic_full_scan: on });
 }
 
 function renderSubnetList() {
@@ -266,7 +475,7 @@ async function saveSubnet() {
 
   if (!currentSettings.subnets.includes(val)) {
     currentSettings.subnets.push(val);
-    await API.post("settings", { subnets: currentSettings.subnets });
+    await saveSettings({ subnets: currentSettings.subnets });
     renderSubnetList();
     document.getElementById("subnet-select").value = val;
     alert("Subnet Saved");
@@ -290,26 +499,55 @@ async function deleteSubnet() {
 
   if (confirm("Delete saved subnet: " + val + "?")) {
     currentSettings.subnets = currentSettings.subnets.filter((s) => s !== val);
-    await API.post("settings", { subnets: currentSettings.subnets });
+    await saveSettings({ subnets: currentSettings.subnets });
     renderSubnetList();
     document.getElementById("subnet-input").value = "";
   }
 }
 
 function triggerScan() {
-  API.post("scan");
+  if (serverOnline === false) {
+    alert("Can't reach Wemo Ops Server, so it can't scan. Try again when it's back.");
+    return;
+  }
+  API.post("scan").catch(() => setOnline(false));
   alert("Scanning Network...");
 }
 
 // --- POLLING LOOP ---
 async function poller() {
-  const s = await API.get("status");
+  let s;
+  try {
+    s = await API.get("status");
+  } catch (e) {
+    setOnline(false);
+    return;
+  }
+  const wasOffline = serverOnline === false;
+  setOnline(true);
   document.getElementById("scan-status").innerText = s.scan_status;
+  if (pendingQueue.length) await flushQueue();
+  else if (wasOffline) await loadSettings();
   await updateDashboard();
   await updateSchedules();
 }
 
+// Show what the phone saw last time straight away, then refresh from the server.
+(function showCached() {
+  const c = loadStored(CACHE_KEY, null);
+  if (!c) return;
+  lastUpdated = c.at || null;
+  if (c.settings) {
+    currentSettings = c.settings;
+    if (!currentSettings.subnets) currentSettings.subnets = [];
+    applyPendingSettings();
+    renderSettings();
+  }
+  if (Array.isArray(c.devices) && c.devices.length) renderDevices(c.devices);
+  if (Array.isArray(c.schedules)) renderSchedules(c.schedules);
+})();
+updatePendingNote();
+
 loadSettings();
-updateDashboard();
-updateSchedules();
+poller();
 setInterval(poller, 2000);
