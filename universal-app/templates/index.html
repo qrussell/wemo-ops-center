@@ -15,6 +15,11 @@
         </div>
     </div>
 
+    <div id="offline-banner" class="offline-banner" role="status" hidden>
+        <div id="offline-text">Can't reach Wemo Ops Server.</div>
+    </div>
+    <div id="pending-note" class="pending-note" role="status" hidden></div>
+
     <div class="container">
         <div id="view-dash" class="view active">
             <div style="display:flex; justify-content:space-between; margin-bottom:15px; align-items:center;">
@@ -117,7 +122,7 @@
             </div>
             
             <div style="text-align:center; margin-top:30px; color:var(--subtext);">
-                {{ version }}<br>Server Online
+                {{ version }}<br><span id="server-state">Server Online</span>
             </div>
         </div>
     </div>

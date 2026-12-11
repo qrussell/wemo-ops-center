@@ -42,6 +42,16 @@ It then opens full screen like an app.
 
 The web app can't provision new devices, reset devices or manage schedules stored on the plug; use the desktop app for those.
 
+## When the server is off
+
+If the computer or server running Wemo Ops goes to sleep, restarts or loses its network, an open web app keeps showing your devices, schedules and settings as they were last seen, with an orange **Can't reach Wemo Ops Server** banner saying how old they are. The badge at the top shows **Offline**.
+
+* **Switches and sliders are greyed out.** The phone can't switch a plug without the server, and taps aren't saved for later, so nothing switches unexpectedly when the server comes back.
+* **Schedule and setting changes are kept.** Add or delete a rule, or change a setting, and it's saved on the phone (marked **Waiting to sync**) and sent automatically, in order, as soon as the server answers again.
+* **Scan** and **Sync Clocks Now** need the server and say so.
+
+The app checks the server every 2 seconds and refreshes by itself when it's back. The page itself still comes from the server: if the server is off you can't open the web app fresh (from the QR code, a bookmark or a reload); keep a tab open, or open it again once the server is back.
+
 ## Away from home
 
 The web app has no login, so don't port-forward port 5050. To use it away from home, connect to your home network with a VPN (for example WireGuard, Tailscale or your router's VPN) and open the same address.
