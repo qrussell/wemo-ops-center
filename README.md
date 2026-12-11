@@ -8,6 +8,7 @@ Welcome to Wemo Ops. We offer three ways to manage your smart home, depending on
 [![MCP](https://img.shields.io/badge/MCP-Server-blue)](https://modelcontextprotocol.io)
 [![AI Integration](https://img.shields.io/badge/AI-Integration-purple)](https://modelcontextprotocol.io)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?logo=discord&logoColor=white)](https://discord.gg/WSqtCMS9bq)
 ---
 **Resurrect your hardware.** The Wemo Cloud is dead, but your devices don't have to be.
 
@@ -26,7 +27,7 @@ Wemo Ops Center is a completely local, offline provisioning and automation suite
 > v5.5.0 added device clock sync, a Windows build that no longer trips Microsoft Defender's machine-learning check, and a Homebridge installer that no longer hangs ([release notes](release-notes/v5.5.0.md)). v5.4.0 added a remote server option for the desktop app, Insight power readings, a Program Files installer for Windows and 175%/200% UI scaling ([release notes](release-notes/v5.4.0.md)).
 
 **📖 Documentation:** [Wiki](https://github.com/qrussell/wemo-ops-center/wiki) · [Installation](https://github.com/qrussell/wemo-ops-center/wiki/Installation) · [Set up a new device](https://github.com/qrussell/wemo-ops-center/wiki/Provisioning) · [Schedules](https://github.com/qrussell/wemo-ops-center/wiki/Schedules) · [Server & Docker](https://github.com/qrussell/wemo-ops-center/wiki/Wemo-Ops-Server) · [Supported devices](https://github.com/qrussell/wemo-ops-center/wiki/Supported-Devices) · [Troubleshooting](https://github.com/qrussell/wemo-ops-center/wiki/Troubleshooting) · [FAQ](https://github.com/qrussell/wemo-ops-center/wiki/FAQ) · [Changelog](CHANGELOG.md)
-**💬 Community:** [Discussions](https://github.com/qrussell/wemo-ops-center/discussions) for questions, Home Assistant, Homebridge and smart home setups · [Issues](https://github.com/qrussell/wemo-ops-center/issues/new/choose) for bugs and device reports
+**💬 Community:** [Discord](https://discord.gg/WSqtCMS9bq) for chat, help in #wemo-support and release announcements · [Discussions](https://github.com/qrussell/wemo-ops-center/discussions) for questions, Home Assistant, Homebridge and smart home setups · [Issues](https://github.com/qrussell/wemo-ops-center/issues/new/choose) for bugs and device reports
 
 <details>
 <summary><b>Contents</b></summary>
@@ -419,6 +420,7 @@ See the **[Wemo MCP Server Documentation](https://github.com/apiarya/wemo-mcp-se
 
 ## 📖 Documentation & Help
 * **[Wiki](https://github.com/qrussell/wemo-ops-center/wiki):** [Installation](https://github.com/qrussell/wemo-ops-center/wiki/Installation), [Set Up a New Device](https://github.com/qrussell/wemo-ops-center/wiki/Provisioning), [Desktop App Guide](https://github.com/qrussell/wemo-ops-center/wiki/Wemo-Ops-Center), [Mobile Web App](https://github.com/qrussell/wemo-ops-center/wiki/Mobile-Web-App), [Schedules](https://github.com/qrussell/wemo-ops-center/wiki/Schedules), [Server & Docker](https://github.com/qrussell/wemo-ops-center/wiki/Wemo-Ops-Server), [Smart Home Integrations](https://github.com/qrussell/wemo-ops-center/wiki/Integrations), [Server API](https://github.com/qrussell/wemo-ops-center/wiki/Server-API), [Supported Devices](https://github.com/qrussell/wemo-ops-center/wiki/Supported-Devices), [Troubleshooting](https://github.com/qrussell/wemo-ops-center/wiki/Troubleshooting), [FAQ](https://github.com/qrussell/wemo-ops-center/wiki/FAQ), [Uninstall](https://github.com/qrussell/wemo-ops-center/wiki/Uninstall). The wiki is generated from the [`wiki/`](wiki/) folder.
+* **[Discord](https://discord.gg/WSqtCMS9bq):** chat with other Wemo owners. Look for the **Wemo Ops Center** category: #wemo-announcements (new releases), #wemo-general (chat and setups), #wemo-support (help with your setup) and #wemo-github (live GitHub activity).
 * **[Discussions](https://github.com/qrussell/wemo-ops-center/discussions):** questions, ideas, and conversations about Home Assistant, Homebridge, your favourite hub and keeping Wemo devices alive.
 * **[Issues](https://github.com/qrussell/wemo-ops-center/issues/new/choose):** bug reports, feature requests and device reports (does your model and firmware work?).
 * **[Changelog](CHANGELOG.md)** and [release notes](release-notes/). More in [SUPPORT.md](SUPPORT.md).

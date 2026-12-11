@@ -198,6 +198,14 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
     .wo-cta:hover { background: #34D399; }
     .wo-cta svg { width: 16px; height: 16px; }
     .site-header [aria-controls="site-nav"] { display: none; }
+    /* Discord: blurple buttons (white text on #5865F2 is 4.9:1) and an icon button that matches the GitHub one. */
+    .wo-discord-btn { background: #5865F2; color: #ffffff; }
+    .wo-discord-btn:hover { background: #4752C4; color: #ffffff; }
+    .wo-icon-btn.wo-discord-icon:hover { color: #ffffff; background: #5865F2; border-color: #5865F2; }
+    #site-nav .wo-nav-discord { display: none; }
+    /* The header row gets tight below 1280px with the Community link: the icon steps aside there (the hero, the
+       Community section and the footer still link to Discord) and comes back in the phone menu. */
+    @media (max-width: 1279px) { .wo-actions .wo-discord-icon { display: none; } #site-nav { gap: 20px; } }
     .wo-theme-btn .wo-i-auto, .wo-theme-btn .wo-i-light, .wo-theme-btn .wo-i-dark { display: none; }
     html[data-mode="auto"] .wo-theme-btn .wo-i-auto, html[data-mode="light"] .wo-theme-btn .wo-i-light, html[data-mode="dark"] .wo-theme-btn .wo-i-dark { display: block; }
     html:not([data-mode]) .wo-theme-btn .wo-i-dark { display: block; }
@@ -207,7 +215,7 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
     .wo-menu-btn[aria-expanded="true"] .wo-i-close { display: block; }
     @media (max-width: 1023px) {
       .wo-actions .wo-cta { display: none; }
-      #site-nav { gap: 16px; }
+      #site-nav { gap: 12px; font-size: 13px; }
       .wo-brand-sub { display: none; }
     }
     /* Single breakpoint: 768px (MR !41). Below it the header scrolls away and the nav sits behind the menu button. */
@@ -220,6 +228,11 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
       #site-nav a[aria-current] { box-shadow: inset 3px 0 0 currentColor; }
       #site-nav .wo-nav-cta { display: flex; justify-content: center; margin-top: 8px; background: #10B981; color: #020617; font-weight: 600; }
       #site-nav .wo-nav-cta:hover { background: #34D399; color: #020617; }
+      /* Phones: the Discord icon leaves the header row (it must not wrap at 320px) and joins the opened menu. */
+      .wo-actions .wo-discord-icon { display: none; }
+      #site-nav .wo-nav-discord { display: flex; justify-content: center; gap: 10px; margin-top: 8px; background: #5865F2; color: #ffffff; font-weight: 600; }
+      #site-nav .wo-nav-discord:hover { background: #4752C4; color: #ffffff; }
+      #site-nav .wo-nav-discord svg { width: 18px; height: 18px; }
       .site-header [aria-controls="site-nav"] { display: inline-flex; }
       section[id] { scroll-margin-top: 16px; }
     }
@@ -286,8 +299,10 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
       <a href="#screenshots">Screenshots</a>
       <a href="#features">Features</a>
       <a href="#security">Security</a>
+      <a href="#community">Community</a>
       <a href="#deploy">Deploy</a>
       <a class="wo-nav-cta" href="https://github.com/qrussell/wemo-ops-center/releases/latest" target="_top">Download on GitHub</a>
+      <a class="wo-nav-discord" href="https://discord.gg/WSqtCMS9bq" target="_top"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" /></svg>Join the Discord</a>
     </nav>
 
     <div class="wo-actions">
@@ -304,6 +319,9 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
         <svg class="wo-i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         <svg class="wo-i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
+      <a class="wo-icon-btn wo-discord-icon" href="https://discord.gg/WSqtCMS9bq" target="_top" aria-label="Join the Wemo Ops Center Discord">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" /></svg>
+      </a>
       <a class="wo-icon-btn" href="https://github.com/qrussell/wemo-ops-center" target="_top" aria-label="Wemo Ops Center on GitHub">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" /></svg>
       </a>
@@ -341,7 +359,7 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
       </p>
 
       <!-- Dual CTAs -->
-      <div class="wo-mt-10 wo-flex wo-flex-col sm:wo-flex-row wo-items-center wo-justify-center wo-gap-4">
+      <div class="wo-mt-10 wo-flex wo-flex-col sm:wo-flex-row sm:wo-flex-wrap wo-items-center wo-justify-center wo-gap-4">
         <a href="#demo"
            class="wo-w-full sm:wo-w-auto wo-inline-flex wo-items-center wo-justify-center wo-gap-2.5 wo-px-7 wo-py-3.5 wo-rounded-xl wo-font-semibold wo-text-slate-950 wo-bg-emerald-500 hover:wo-bg-emerald-400 wo-shadow-glow-green wo-transition-all">
           <svg class="wo-w-5 wo-h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -355,6 +373,11 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
           </svg>
           Get Latest Release (GitHub)
+        </a>
+        <a href="https://discord.gg/WSqtCMS9bq" target="_top"
+           class="wo-discord-btn wo-w-full sm:wo-w-auto wo-inline-flex wo-items-center wo-justify-center wo-gap-2.5 wo-px-7 wo-py-3.5 wo-rounded-xl wo-font-semibold wo-transition-all">
+          <svg class="wo-w-5 wo-h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" /></svg>
+          Join the Discord
         </a>
       </div>
 
@@ -1440,6 +1463,73 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
     </div>
   </section>
 
+  <!-- ==================== COMMUNITY (Discord) ==================== -->
+  <section id="community" class="wo-py-20 wo-bg-obsidian wo-bg-grid-pattern wo-border-b wo-border-slate-800/80">
+    <div class="wo-max-w-7xl wo-mx-auto wo-px-4 sm:wo-px-6 lg:wo-px-8">
+      <div class="wo-text-center wo-max-w-3xl wo-mx-auto wo-mb-12">
+        <div class="wo-inline-flex wo-items-center wo-gap-2 wo-px-3 wo-py-1 wo-rounded-full wo-bg-violet-500/10 wo-border wo-border-violet-500/30 wo-text-violet-400 wo-font-mono wo-text-xs wo-mb-3">
+          COMMUNITY
+        </div>
+        <h2 class="wo-text-3xl sm:wo-text-4xl wo-font-extrabold wo-text-white wo-tracking-tight">
+          Join the Wemo Ops Center Discord
+        </h2>
+        <p class="wo-mt-3 wo-text-slate-400 wo-text-sm sm:wo-text-base">
+          Ask questions, get help and follow new releases with other Wemo owners. Once you've joined, look for the
+          <strong class="wo-text-white">Wemo Ops Center</strong> category and its four channels.
+        </p>
+        <div class="wo-mt-6 wo-flex wo-justify-center">
+          <a href="https://discord.gg/WSqtCMS9bq" target="_top"
+             class="wo-discord-btn wo-inline-flex wo-items-center wo-justify-center wo-gap-2.5 wo-px-7 wo-py-3.5 wo-rounded-xl wo-font-semibold wo-transition-all">
+            <svg class="wo-w-5 wo-h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" /></svg>
+            Join the Discord
+          </a>
+        </div>
+      </div>
+
+      <div class="wo-grid wo-grid-cols-1 md:wo-grid-cols-2 lg:wo-grid-cols-4 wo-gap-6">
+        <div class="wo-glass-card wo-rounded-3xl wo-p-6 wo-min-w-0">
+          <div class="wo-font-mono wo-text-xs wo-text-amber-400 wo-mb-2"># wemo-announcements</div>
+          <h3 class="wo-text-lg wo-font-bold wo-text-white wo-mb-3">New Releases</h3>
+          <ul class="wo-space-y-2 wo-text-sm wo-text-slate-300 wo-leading-relaxed">
+            <li>Release notes are posted here automatically when a new version is published on GitHub.</li>
+            <li>Follow this channel to hear about fixes and new features first.</li>
+          </ul>
+        </div>
+        <div class="wo-glass-card wo-rounded-3xl wo-p-6 wo-min-w-0">
+          <div class="wo-font-mono wo-text-xs wo-text-emerald-400 wo-mb-2"># wemo-general</div>
+          <h3 class="wo-text-lg wo-font-bold wo-text-white wo-mb-3">Chat and Show Your Setup</h3>
+          <ul class="wo-space-y-2 wo-text-sm wo-text-slate-300 wo-leading-relaxed">
+            <li>Talk with other people keeping their Wemo plugs, switches and dimmers alive.</li>
+            <li>Share your network, Home Assistant or Homebridge setup, and ideas for the project.</li>
+          </ul>
+        </div>
+        <div class="wo-glass-card wo-rounded-3xl wo-p-6 wo-min-w-0">
+          <div class="wo-font-mono wo-text-xs wo-text-cyan-400 wo-mb-2"># wemo-support</div>
+          <h3 class="wo-text-lg wo-font-bold wo-text-white wo-mb-3">Help With Your Setup</h3>
+          <ul class="wo-space-y-2 wo-text-sm wo-text-slate-300 wo-leading-relaxed">
+            <li>Stuck installing, setting up a device or getting a schedule to run? Ask here.</li>
+            <li>Say which version and edition you run, your operating system, and the device model and firmware.</li>
+            <li>Found a bug? Please also <a href="https://github.com/qrussell/wemo-ops-center/issues/new/choose" target="_top" class="wo-text-emerald-400 hover:wo-underline">open an issue</a> so it isn't lost in the chat.</li>
+          </ul>
+        </div>
+        <div class="wo-glass-card wo-rounded-3xl wo-p-6 wo-min-w-0">
+          <div class="wo-font-mono wo-text-xs wo-text-violet-400 wo-mb-2"># wemo-github</div>
+          <h3 class="wo-text-lg wo-font-bold wo-text-white wo-mb-3">Project Activity</h3>
+          <ul class="wo-space-y-2 wo-text-sm wo-text-slate-300 wo-leading-relaxed">
+            <li>A live feed from GitHub: new issues, pull requests, discussions, commits and releases.</li>
+            <li>Read-only for most people: it's the easiest way to watch the project move.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="wo-mt-10 wo-text-center wo-text-sm wo-text-slate-400 wo-max-w-3xl wo-mx-auto wo-leading-relaxed">
+        Prefer GitHub? Use <a href="https://github.com/qrussell/wemo-ops-center/discussions" target="_top" class="wo-text-emerald-400 hover:wo-underline">Discussions</a> for questions and
+        <a href="https://github.com/qrussell/wemo-ops-center/issues/new/choose" target="_top" class="wo-text-emerald-400 hover:wo-underline">issues</a> for bugs and device reports.
+        Never post a security problem in a public channel: see the <a href="https://github.com/qrussell/wemo-ops-center/security/policy" target="_top" class="wo-text-emerald-400 hover:wo-underline">security policy</a>.
+      </p>
+    </div>
+  </section>
+
   <!-- ==================== INTERACTIVE QUICK DEPLOY & INSTALLATION ==================== -->
   <section id="deploy" class="wo-py-20 wo-bg-obsidian wo-border-b wo-border-slate-800/80">
     <div class="wo-max-w-5xl wo-mx-auto wo-px-4 sm:wo-px-6 lg:wo-px-8">
@@ -1626,6 +1716,7 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
         <a href="https://github.com/qrussell/wemo-ops-center/wiki" target="_top" class="hover:wo-text-cyan-400 wo-transition-colors">Docs</a>
         <a href="https://github.com/qrussell/wemo-ops-center/wiki/Troubleshooting" target="_top" class="hover:wo-text-cyan-400 wo-transition-colors">Troubleshooting</a>
         <a href="https://github.com/qrussell/wemo-ops-center/discussions" target="_top" class="hover:wo-text-emerald-400 wo-transition-colors">Discussions</a>
+        <a href="https://discord.gg/WSqtCMS9bq" target="_top" class="wo-inline-flex wo-items-center wo-gap-1.5 hover:wo-text-violet-400 wo-transition-colors"><svg class="wo-w-4 wo-h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" /></svg>Discord</a>
         <a href="https://github.com/qrussell/wemo-ops-center/issues" target="_top" class="hover:wo-text-amber-400 wo-transition-colors">Issues</a>
       </div>
     </div>

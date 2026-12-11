@@ -3,6 +3,9 @@ contact_links:
   - name: Questions and help
     url: https://github.com/qrussell/wemo-ops-center/discussions/categories/q-a
     about: Ask how to do something, or get help with your setup.
+  - name: Chat on Discord (#wemo-support)
+    url: https://discord.gg/WSqtCMS9bq
+    about: Quick help from other Wemo owners. Bugs still belong in an issue.
   - name: Smart home ideas and setups
     url: https://github.com/qrussell/wemo-ops-center/discussions
     about: Home Assistant, Homebridge, hubs, VLANs and everything around Wemo.
