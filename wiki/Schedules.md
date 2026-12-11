@@ -10,7 +10,7 @@ Wemo Ops Center has two kinds of schedule. In the desktop app they are the two t
 | Sunrise / sunset | Yes, with an offset | Only rules made in the old Wemo app (Wemo Ops can't create them) |
 | Devices | Every Wemo device, including Dimmers | Plugs whose firmware supports rules |
 | Where to manage it | Desktop app and mobile web app | Desktop app only |
-| Works reliably? | Yes | **Works on a Wemo Mini with firmware 2.00.11565 from v5.6.1** ([#28](https://github.com/qrussell/wemo-ops-center/issues/28)); other models and firmware untested. Not on RTOS firmware 4.00.x (WSP080) |
+| Works reliably? | Yes | **Works on Wemo Minis with firmware 2.00.11565 from v5.6.1**, confirmed by the maintainer and a user ([#28](https://github.com/qrussell/wemo-ops-center/issues/28)); other models and firmware untested. Not on RTOS firmware 4.00.x (WSP080) |
 
 If you're not sure, use **Run by Wemo Ops**.
 
@@ -56,7 +56,7 @@ To change a schedule, delete it (**Del** in the desktop app, 🗑️ in the web 
 
 ## Stored on Device (experimental)
 
-Wemo plugs can keep schedules ("rules") in their own memory and run them without any computer. This is how the old Wemo app worked, and it still works without Belkin's cloud: from v5.6.1, Wemo Ops saves schedules in the same layout as the Wemo app, and a Wemo Mini on firmware 2.00.11565 runs them on time. It's still marked experimental because only a few plugs have been tested.
+Wemo plugs can keep schedules ("rules") in their own memory and run them without any computer. This is how the old Wemo app worked, and it still works without Belkin's cloud: from v5.6.1, Wemo Ops saves schedules in the same layout as the Wemo app, and Wemo Minis on firmware 2.00.11565 run them on time (confirmed by the maintainer and a user). It's still marked experimental because only a few plugs have been tested.
 
 **Desktop app only:** **Automation → Stored on Device (experimental)**.
 
