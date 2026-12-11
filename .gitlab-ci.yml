@@ -30,7 +30,7 @@ version:
 python:
   stage: check
   script:
-    - python -m py_compile universal-app/*.py universal-app/ci/*.py
+    - python -m py_compile universal-app/*.py universal-app/ci/*.py tools/*/*.py
     # The server must import with its runtime dependencies (as in the Docker image)
     - pip install --quiet --disable-pip-version-check flask waitress requests "pywemo>=2.1.1"
     - cd universal-app

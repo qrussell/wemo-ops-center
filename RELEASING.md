@@ -20,6 +20,7 @@ bump version → merge to main → push tag vX.Y.Z → CI builds packages → dr
 | `.github/workflows/release.yml` | manual (Actions → Release Build → Run workflow) | Dry run: builds all packages as downloadable workflow artifacts, no release |
 | `.github/workflows/docker-publish.yml` | a release is **published** (or manual run) | Builds `ghcr.io/qrussell/wemo-ops-server:<version>`; full releases also move `:latest` (pre-releases don't) |
 | `.github/workflows/wiki-sync.yml` | push to `main` that changes `wiki/` (or manual run) | Copies `wiki/` over the GitHub wiki. Edit the wiki only in `wiki/`; edits on GitHub are overwritten. Uses the workflow token, or a `WIKI_TOKEN` secret if set |
+| `.github/workflows/diagnostic-tool.yml` | push of a `diag-<tool>-<n>` tag (or manual run) | Builds a troubleshooting tool from `tools/<tool>/` for Windows and attaches it, with the `.py`, to a **draft pre-release**; see [Diagnostic pre-releases](#diagnostic-pre-releases) |
 | `.github/workflows/discord-announce.yml` | a release is **published** (not pre-releases), or manual run with a tag | Posts the release to **#wemo-announcements** on the Cielo Cloud Discord (`.github/scripts/discord_announce.py`). Needs the `DISCORD_RELEASE_WEBHOOK` secret; see [Discord announcement](#discord-announcement) |
 
 The MCP server's PyPI workflow was removed: the MCP server moved to [apiarya/wemo-mcp-server](https://github.com/apiarya/wemo-mcp-server), which publishes it. Don't push `mcp-v*` tags here.
@@ -141,6 +142,15 @@ Ubuntu 22.04/24.04 and Debian 13.
 
 To rebuild packages without changing the app version (for example a packaging fix),
 set `PKG_RELEASE` (default `1`). It becomes the `-1` suffix in deb/rpm/dmg names.
+
+## Diagnostic pre-releases
+
+To send a troubleshooting tool to someone whose hardware we don't have (for example `tools/rtos-probe/` for issue 43):
+
+1. Merge the tool on GitLab, then tag main with `diag-<tool>-<n>`, e.g. `git tag diag-rtos-probe-1 && git push origin diag-rtos-probe-1`. No version bump: these tags don't start with `v`, so `release.yml` doesn't run.
+2. `diagnostic-tool.yml` builds `<script>-windows.zip` (PyInstaller, one folder) and attaches it with the `.py`, `README.md` and `SHA256SUMS.txt` to a **draft pre-release**, using `tools/<tool>/RELEASE_NOTES.md` as the description.
+3. Review the draft and **Publish release** with **Set as a pre-release** still ticked. The app's update check, the Discord announcement and the Docker image all skip it.
+4. When the troubleshooting is done, delete the release and the tag on GitHub and GitLab.
 
 ## Discord announcement
 
