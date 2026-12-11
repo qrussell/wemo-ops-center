@@ -55,15 +55,18 @@ GitHub issue or PR  →  maintainer applies it on GitLab (primary)  →  merge r
 
 ## Checks to run
 
-There's no unit-test suite yet. Run what CI runs, then test at the level your change touches:
+Run what CI runs, then test at the level your change touches:
 
 ```bash
 python universal-app/ci/get_version.py --check "v$(python universal-app/ci/get_version.py)"
 python -m py_compile universal-app/*.py universal-app/ci/*.py
-pip install flask waitress requests "pywemo>=2.1.1"
-cd universal-app && python -c "import wemo_server"
+pip install flask waitress requests "pywemo>=2.1.1" pytest
+python -m pytest universal-app/tests
+(cd universal-app && python -c "import wemo_server")
 for f in universal-app/*.sh; do bash -n "$f"; done
 ```
+
+The tests in `universal-app/tests/` use simulated devices only (no network, no real plugs): on-device schedules (`device_rules.py`, the rule layout plugs run and every guard), the server API, when Wemo Ops schedules fire, clock sync arguments in several time zones, and the remote server address. `pytest` is only needed to run them; the app doesn't use it. Add or update a test when you change one of those areas. They can't show that a plug really runs a schedule or which clock offset its firmware wants: that still needs real hardware.
 
 - Server or web app changes: run `python universal-app/wemo_server.py` and open `http://localhost:5050`.
 - Desktop app changes: run `python universal-app/wemo_ops_universal.py`.

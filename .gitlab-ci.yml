@@ -36,6 +36,14 @@ python:
     - cd universal-app
     - python -c "import wemo_server as w; print('server', w.VERSION, 'imports OK; scan workers:', w.SCAN_WORKERS)"
 
+tests:
+  stage: check
+  script:
+    # Automated tests with simulated devices (no network, no real plugs).
+    # pytest is only needed here, not by the app.
+    - pip install --quiet --disable-pip-version-check flask waitress requests "pywemo>=2.1.1" pytest
+    - python -m pytest universal-app/tests -q
+
 shell:
   stage: check
   script:
