@@ -29,7 +29,7 @@ Add `--verbose` to print every request and reply in full on screen.
 3. asks for read actions the plug does *not* advertise, such as `FetchRules` and `GetWeeklyCalendar`. The answer "401 Invalid Action" means the action isn't there. Any other answer is a lead;
 4. asks for a rules file at the web addresses where one could be.
 
-**`--write-tests` (optional) can change or clear the schedules stored on the plug.** It tries several schedule upload formats and records each reply. Use it only on a plug that has been factory reset and has no schedules you want to keep. It asks you to type `YES` first.
+**`--write-tests` (optional) can change or clear the schedules stored on the plug.** It tries several schedule upload formats, one at a time, and waits for the plug to answer again before each one (an upload can leave the plug's web server busy for over a minute). It records each reply and ends with a summary. Use it only on a plug that has been factory reset and has no schedules you want to keep. It asks you to type `YES` first.
 
 ## What to send back
 
@@ -38,4 +38,4 @@ The tool creates a folder `rtos-probe-<date>-<time>` next to itself, and a `.zip
 - `report.txt` is a summary of every question and the plug's answer;
 - `network.log` holds every request sent to the plug and every reply, in full, with timings.
 
-The plug's serial number, MAC address, HomeKit code, device ID and cloud tokens are masked in both files. Please look through them anyway, then attach the `.zip` to issue 43. Say which plug was which: firmware version, and whether it was factory reset or set up with the Wemo app.
+The plug's serial number, MAC address, HomeKit code and setup payload (`X-HM://`), device ID and cloud tokens are masked in both files. Please look through them anyway, then attach the `.zip` to issue 43. Say which plug was which: firmware version, and whether it was factory reset or set up with the Wemo app.
