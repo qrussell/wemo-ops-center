@@ -18,11 +18,13 @@ Read-only mode changes nothing on the plug. It
      means the plug doesn't have it; any other answer means a hidden handler;
   4. tries HTTP paths where a rules file could be served.
 
---write-tests sends StoreRules / UpdateWeeklyCalendar variants. They may replace
-or clear schedules on the plug, so use them only on a factory-reset plug.
+--write-tests sends StoreRules variants, one at a time, waiting for the plug to
+answer again before each one. They may replace or clear schedules on the plug,
+so use them only on a factory-reset plug.
 
 Every request and reply (SSDP and HTTP) is shown on screen and written in full to
-network.log. Serial number, MAC, HomeKit code, UDN and cloud tokens are masked.
+network.log. Serial number, MAC, HomeKit code and setup payload (X-HM://), UDN and
+cloud tokens are masked.
 Results go to a folder rtos-probe-<time> next to the program, and a .zip of it
 that can be attached to the GitHub issue.
 """
@@ -30,9 +32,12 @@ import argparse, base64, datetime, io, os, re, shutil, socket, sqlite3, sys, tem
 import urllib.request, urllib.error
 from xml.sax.saxutils import escape
 
-TOOL_VERSION = "1"
+TOOL_VERSION = "3"
 PORTS = (49153, 49152, 49154, 49155)
 TIMEOUT = 8
+WRITE_TIMEOUT = 30   # StoreRules may take a while to answer
+READY_WAIT = 180     # seconds to wait for the plug to answer again after an upload
+PAUSE = 3            # seconds between uploads
 VERBOSE = False
 OUT_DIR = ""
 REPORT = []      # report.txt: one line per finding
@@ -56,6 +61,8 @@ def mask(text):
                 "serialNumber", "macAddress", "hkSetupCode", "ssid", "SSID", "PairingData",
                 "RegistrationData"):
         text = re.sub(rf"<{tag}>[^<]*</{tag}>", f"<{tag}>(masked)</{tag}>", text)
+    # HomeKit setup payload (GetDeviceInformation): it encodes the setup code
+    text = re.sub(r"(?i)X-HM://[0-9A-Z]+", "X-HM://(masked)", text)
     text = re.sub(r"(?i)\b([0-9A-F]{2}[:-]?){5}[0-9A-F]{2}\b", "<MAC>", text)
     text = re.sub(r"\b[0-9]{3}-[0-9]{2}-[0-9]{3}\b", "<HKCODE>", text)
     text = re.sub(r"(uuid:[A-Za-z]+-[0-9_]+-)[0-9A-Za-z]{6,}", r"\1<SERIAL>", text)
@@ -90,14 +97,14 @@ def fmt_headers(h):
 
 # ---------- network ----------
 
-def http(method, url, data=None, headers=None):
+def http(method, url, data=None, headers=None, timeout=None):
     headers = headers or {}
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
     netlog(">>", f"{method} {url} ({len(data or b'')} bytes)",
            fmt_headers(dict(req.header_items())), data or b"")
     t0 = time.monotonic()
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
             code, rh, body = r.status, dict(r.headers), r.read()
     except urllib.error.HTTPError as e:
         code, rh, body = e.code, dict(e.headers or {}), e.read()
@@ -110,7 +117,7 @@ def http(method, url, data=None, headers=None):
     return code, body
 
 
-def soap(base, control, service, action, args=None):
+def soap(base, control, service, action, args=None, timeout=None):
     body_args = "".join(f"<{k}>{v}</{k}>" for k, v in (args or {}).items())
     envelope = ('<?xml version="1.0" encoding="utf-8"?>'
                 '<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" '
@@ -119,7 +126,7 @@ def soap(base, control, service, action, args=None):
                 '</s:Body></s:Envelope>').encode()
     code, body = http("POST", base + control, envelope, {
         "Content-Type": 'text/xml; charset="utf-8"',
-        "SOAPACTION": f'"{service}#{action}"'})
+        "SOAPACTION": f'"{service}#{action}"'}, timeout)
     return code, body.decode("utf-8", errors="replace")
 
 
@@ -229,12 +236,12 @@ def probe(base, write_tests):
         if sid in ("rules1", "basicevent1"):
             say(d)
 
-    def call(sid, action, args=None):
+    def call(sid, action, args=None, timeout=None):
         if sid not in svcs:
             say(f"  {sid}.{action}: service not on this device")
             return None, ""
         stype, ctrl, _ = svcs[sid]
-        c, xml = soap(base, ctrl, stype, action, args)
+        c, xml = soap(base, ctrl, stype, action, args, timeout)
         shown = mask(", ".join(f"{k}={str(v)[:40]}" for k, v in (args or {}).items()))
         say(f"  {sid}.{action}({shown}) -> {reply_summary(c, xml)}")
         return c, xml
@@ -277,30 +284,78 @@ def probe(base, write_tests):
             say(f"  :{port}{path} -> " + (f"HTTP {c}, {len(d)} bytes" if c is not None else "no answer"))
 
     if write_tests:
-        say("\n== WRITE TESTS (StoreRules / weekly calendar variants)")
-        db = tiny_sqlite()
-        zb = zip_b64(db)
-        bodies = {
-            "empty": "",
-            "cdata-empty": escape("<![CDATA[]]>"),
-            "zip-b64-in-cdata": escape(f"<![CDATA[{zb}]]>"),
-            "zip-b64-plain": zb,
-            "sqlite-b64-plain": base64.b64encode(db).decode(),
-            "json": escape('{"rules":[]}'),
-        }
-        for ver in (1, 2, 10, int(time.time())):
-            for pdb in (0, 1):
-                for label, body in bodies.items():
-                    say(f"  [ruleDbVersion={ver} processDb={pdb} body={label}]")
-                    call("rules1", "StoreRules", {"ruleDbVersion": ver, "processDb": pdb, "ruleDbBody": body})
-        # Old OWRT weekly calendar: per day "count|seconds after midnight,action|...":
-        # ON at 10:00 (36000) and OFF at 10:05 (36300) every day. Not advertised on RTOS.
-        day = "2|36000,1|36300,0"
-        week = {d: day for d in ("Mon", "Tues", "Wed", "Thurs", "Fri", "Sat", "Sun")}
-        call("rules1", "UpdateWeeklyCalendar", week)
-        call("basicevent1", "UpdateWeeklyCalendar", week)
-        say("  Done. Please run the read-only probe again, and watch whether the plug switches"
-            " on at 10:00 and off at 10:05 (plug's local time).")
+        write_tests_run(base, call)
+
+
+def wait_ready(base, why):
+    """Wait until the plug's web server answers again. An upload can leave it hung
+    for over a minute (seen with empty StoreRules bodies on 4.00.20111600), and
+    anything sent meanwhile never arrives. Returns seconds waited, or None."""
+    t0 = time.monotonic()
+    while time.monotonic() - t0 < READY_WAIT:
+        try:
+            with urllib.request.urlopen(base + "/setup.xml", timeout=5) as r:
+                if b"<root" in r.read():
+                    waited = int(time.monotonic() - t0)
+                    if waited:
+                        netlog("<<", f"plug answers again after {waited} s ({why})")
+                    return waited
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(2)
+    netlog("<<", f"plug still not answering after {READY_WAIT} s ({why})")
+    return None
+
+
+def write_tests_run(base, call):
+    """StoreRules variants that probe 2 never got to the plug (issue 43, 2026-12-13).
+    Probe 2 sent empty bodies, which hung the plug's web server, and sent the next
+    uploads into it. This round sends no empty bodies, waits for the plug to answer
+    before each upload, and skips the 9 variants the plug already refused
+    ("Store rules fail!": processDb=1 with plain zip, plain SQLite or JSON, for
+    versions 1, 10 and a timestamp)."""
+    say("\n== WRITE TESTS (StoreRules variants not reached in probe 2)")
+    db = tiny_sqlite()
+    zb = zip_b64(db)
+    bodies = {
+        "zip-b64-in-cdata": escape(f"<![CDATA[{zb}]]>"),
+        "zip-b64-plain": zb,
+        "sqlite-b64-plain": base64.b64encode(db).decode(),
+        "json": escape('{"rules":[]}'),
+    }
+    already_refused = {"zip-b64-plain", "sqlite-b64-plain", "json"}
+    tests = []
+    for ver in (1, 2, 10, int(time.time())):
+        for pdb in (0, 1):
+            for label in bodies:
+                if pdb == 1 and ver != 2 and label in already_refused:
+                    continue
+                tests.append((ver, pdb, label))
+    say(f"  {len(tests)} uploads, waiting up to {READY_WAIT} s for the plug before each one."
+        f" This can take a while.")
+    results = []
+    for n, (ver, pdb, label) in enumerate(tests, 1):
+        waited = wait_ready(base, "before upload")
+        if waited is None:
+            say(f"  The plug stopped answering. Stopping write tests after {n - 1} of {len(tests)}."
+                " Unplug it for 10 seconds, plug it back in, then run the read-only probe.")
+            results.append((ver, pdb, label, "not sent: plug not answering"))
+            break
+        say(f"  [{n}/{len(tests)} ruleDbVersion={ver} processDb={pdb} body={label}]"
+            + (f" (plug was busy for {waited} s)" if waited else ""))
+        c, xml = call("rules1", "StoreRules",
+                      {"ruleDbVersion": ver, "processDb": pdb, "ruleDbBody": bodies[label]}, WRITE_TIMEOUT)
+        info = re.search(r"<errorInfo>([^<]*)", xml or "")
+        results.append((ver, pdb, label, info.group(1) if c == 200 and info else reply_summary(c, xml)[:100]))
+        time.sleep(PAUSE)
+    wait_ready(base, "after the last upload")
+    say("\n== Write test summary")
+    for ver, pdb, label, res in results:
+        say(f"  v={str(ver):<10} processDb={pdb} {label:<17} -> {res}")
+    leads = [r for r in results if "Store rules fail!" not in r[3] and not r[3].startswith("not sent")]
+    say(f"  {len(leads)} of {len(results)} uploads got an answer other than 'Store rules fail!'.")
+    say("  Done. Please run the read-only probe again, and say whether the plug switched"
+        " on or off by itself afterwards.")
 
 
 def find_base(ip):

@@ -10,9 +10,11 @@ action it doesn't know gets UPnP error 401 Invalid Action.
 The serial number, MAC and HomeKit code below are fake; check_output() checks
 that none of them appear in the probe's results.
 """
-import http.server, os, re, sys, zipfile
+import http.server, os, re, sys, time, zipfile
 
 SERIAL, MAC, HKCODE = "221999K0123456", "C4411E000ABC", "123-45-678"
+HKPAYLOAD = "X-HM://0023ISYWY7QXZ"   # HomeKit setup payload: encodes the setup code
+BUSY = {"until": 0.0, "done": False}  # first StoreRules hangs the web server briefly, like a real plug
 UDN = f"uuid:Socket-1_0-{SERIAL}"
 
 SERVICES = [
@@ -56,7 +58,9 @@ ANSWERS = {
     "GetBinaryState": "<BinaryState>0</BinaryState>",
     "GetMetaInfo": f"<MetaInfo>{MAC}|{SERIAL}|Plugin Device|WeMo_WW_4.00|WeMo.Switch|Socket</MetaInfo>",
     "GetFirmwareVersion": "<FirmwareVersion>FirmwareVersion:WEMO_WW_4.00.20101902.PVT-RTOS-SNSV4</FirmwareVersion>",
-    "GetSimulatedRuleData": "<RuleData></RuleData>",
+    "GetSimulatedRuleData": "<RuleData>-1|0|0|</RuleData>",
+    "GetDeviceInformation": f"<DeviceInformation>{MAC}|{SERIAL}|1|0|v4|{HKPAYLOAD}|"
+                            "WEMO_WW_4.00.20101902.PVT-RTOS-SNSV4</DeviceInformation>",
 }
 
 
@@ -72,14 +76,27 @@ class Plug(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def busy(self):
+        if time.monotonic() < BUSY["until"]:
+            self.close_connection = True   # drop the request, no reply
+            return True
+        return False
+
     def do_GET(self):
+        if self.busy():
+            return
         body = FILES.get(self.path)
         self.reply(200 if body else 404, body or "")
 
     def do_POST(self):
         self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        if self.busy():
+            return
         action = self.headers.get("SOAPACTION", "").strip('"').split("#")[-1]
         env = '<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body>{}</s:Body></s:Envelope>'
+        if action == "StoreRules" and not BUSY["done"]:
+            BUSY["done"] = True
+            BUSY["until"] = time.monotonic() + 5
         if action in ANSWERS:
             self.reply(200, env.format(f'<u:{action}Response>{ANSWERS[action]}</u:{action}Response>'))
         else:
@@ -98,7 +115,7 @@ def check_output(folder):
             names = set(zf.namelist())
             assert {"report.txt", "network.log"} <= names, f"{z}: {names}"
             text = "".join(zf.read(n).decode("utf-8", "replace") for n in names)
-        for secret in (SERIAL, MAC, HKCODE):
+        for secret in (SERIAL, MAC, HKCODE, HKPAYLOAD.split("//")[1]):
             assert secret not in text, f"{z}: {secret} not masked"
         if "Looking for Wemo devices" in text:  # discovery run: may find no plug, or real ones
             print(f"ok {z}: discovery run, {len(text)} chars")
@@ -106,6 +123,8 @@ def check_output(folder):
         for expect in ("Invalid Action", "123.456.789.0", ">> POST", "<< HTTP 200"):
             assert expect in text, f"{z}: '{expect}' missing"
         wrote = "Store rules fail!" in text
+        if wrote:
+            assert "Write test summary" in text and "plug answers again" in text, f"{z}: no write pacing"
         writes += wrote
         print(f"ok {z}: {len(text)} chars, identifiers masked, " + ("write tests ran" if wrote else "read-only"))
     if "write" in sys.argv:
