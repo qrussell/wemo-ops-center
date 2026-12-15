@@ -36,7 +36,7 @@ Wemo Ops Center works with Belkin Wemo **Wi-Fi** devices that use Wemo's local n
 |---|---|---|
 | `WeMo_WW_2.00.11565.PVT-OWRT-SNSV2` | Wemo Mini | Control, provisioning and clock sync work. The device clock can't be read (the app can set it but not show it). Schedules stored on the device **run on time** with v5.6.1 or newer (Dec 2026), confirmed by the maintainer and by a user with several Minis on this firmware ([#28](https://github.com/qrussell/wemo-ops-center/issues/28)). Rules saved by v5.6.0 never ran. |
 | `2.00.11851` | F7C027 | A user reported stored rules still running without the cloud ([pywemo #773](https://github.com/pywemo/pywemo/issues/773)). Not confirmed with Wemo Ops Center. |
-| `WEMO_WW_4.00.x.PVT-RTOS-SNSV4` | WSP080 | Control, provisioning, rename and clock sync work ([#43](https://github.com/qrussell/wemo-ops-center/issues/43)). Rules from the old Wemo app keep running, but the firmware has no way to read them and refuses new ones, so **Stored on Device can't be used**. |
+| `WEMO_WW_4.00.x.PVT-RTOS-SNSV4` | WSP080 | Control, provisioning, rename and clock sync work ([#43](https://github.com/qrussell/wemo-ops-center/issues/43)). Rules from the old Wemo app keep running, but the firmware has no way to read them and refuses new ones, so **Stored on Device can't be used**. Confirmed in Dec 2026 on builds 4.00.20040700 (DVT), 4.00.20101902 and 4.00.20111600: every known upload format was refused. Use **Run by Wemo Ops** for new schedules, and don't use Reset Data or a factory reset on a plug whose old rules you want to keep. |
 
 Dimmers: the minimum and maximum brightness range can't be changed from Wemo Ops Center; the slider always covers 0–100%.
 

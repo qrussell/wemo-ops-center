@@ -83,7 +83,7 @@ Wemo plugs can keep schedules ("rules") in their own memory and run them without
 
 Schedules saved by v5.6.0 were stored in a layout plugs accept but don't run. Delete them and save them again with v5.6.1 or newer.
 
-Plugs with RTOS firmware (version 4.00.x, such as the WSP080 Wemo Mini) don't let apps read or change their rules, so this tab can't be used with them. Rules the old Wemo app stored on them keep running.
+Plugs with RTOS firmware (version 4.00.x, such as the WSP080 Wemo Mini) don't let apps read or change their rules, so this tab can't be used with them. Tests on three firmware builds found no local way in: the old Wemo app set these rules through Belkin's cloud, which is gone ([#43](https://github.com/qrussell/wemo-ops-center/issues/43)). Rules the old Wemo app stored on them keep running, also after a power cut, until you use Reset Data or a factory reset. Use **Run by Wemo Ops** for new schedules on these plugs.
 
 Create a rule a few minutes ahead and watch the plug. If it doesn't switch, use **Copy to Wemo Ops**. Please tell us on [issue #28](https://github.com/qrussell/wemo-ops-center/issues/28) or with the [device report form](https://github.com/qrussell/wemo-ops-center/issues/new?template=device_report.yml) whether it worked, with the model and [firmware version](Supported-Devices.md#finding-your-firmware-version).
 
