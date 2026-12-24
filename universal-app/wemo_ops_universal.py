@@ -857,11 +857,11 @@ class WemoOpsApp(ctk.CTk):
         self.run_local_scan()
 
     def render_devices(self):
+        current_names = sorted(list(self.known_devices_map.keys()))
+        if current_names == self.last_rendered_device_names: return  # cards stay, so keep their switches
+        self.last_rendered_device_names = current_names
         self.device_switches = {}
         self.device_power_labels = {}
-        current_names = sorted(list(self.known_devices_map.keys()))
-        if current_names == self.last_rendered_device_names: return 
-        self.last_rendered_device_names = current_names
         
         for w in self.dev_list.winfo_children(): w.destroy()
         devs = list(self.known_devices_map.values())
@@ -883,7 +883,11 @@ class WemoOpsApp(ctk.CTk):
         t = ctk.CTkFrame(c, fg_color="transparent"); t.pack(fill="x", padx=10, pady=10)
         ctk.CTkLabel(t, text=label, font=FONT_H2, text_color=COLOR_TEXT).pack(side="left")
         
-        def tog(d=dev): threading.Thread(target=d.toggle, daemon=True).start()
+        # A rescan replaces the device objects but keeps the card when names are
+        # unchanged. toggle() works from the object's cached state, so use the
+        # current object (the one the state poller refreshes), not the first one.
+        def current(): return self.known_devices_map.get(label, dev)
+        def tog(): threading.Thread(target=current().toggle, daemon=True).start()
         sw = ctk.CTkSwitch(t, text="Power", command=tog, text_color=COLOR_TEXT)
         sw.pack(side="right")
         self.device_switches[label] = sw
@@ -899,7 +903,8 @@ class WemoOpsApp(ctk.CTk):
             
             ctk.CTkLabel(dim_frame, text="Brightness:", font=("Arial", 12), text_color=COLOR_SUBTEXT).pack(side="left")
             
-            def set_brightness(val, d=dev):
+            def set_brightness(val):
+                d = current()
                 def t():
                     try: d.set_brightness(int(val))
                     except: pass
@@ -924,10 +929,10 @@ class WemoOpsApp(ctk.CTk):
         
         def rename_action():
             new_name = ctk.CTkInputDialog(text="Name:", title="Rename").get_input()
-            if new_name: threading.Thread(target=self._rename_task, args=(dev, new_name), daemon=True).start()
+            if new_name: threading.Thread(target=self._rename_task, args=(current(), new_name), daemon=True).start()
         ctk.CTkButton(bot, text="> Rename", width=80, height=24, fg_color=COLOR_BTN_SECONDARY, text_color=COLOR_BTN_TEXT, command=rename_action).pack(side="left", padx=(0, 10))
         
-        def extract_hk(): threading.Thread(target=self._extract_hk_task, args=(dev,), daemon=True).start()
+        def extract_hk(): threading.Thread(target=self._extract_hk_task, args=(current(),), daemon=True).start()
         ctk.CTkButton(bot, text="Get HomeKit Code", width=120, height=24, fg_color=COLOR_BTN_SECONDARY, text_color=COLOR_BTN_TEXT, command=extract_hk).pack(side="left")
 
     @staticmethod

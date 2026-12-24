@@ -2,6 +2,10 @@
 
 A short history of Wemo Ops Center releases. Full notes for each version, with downloads, are on the [Releases page](https://github.com/qrussell/wemo-ops-center/releases); from v5.3.1 they are also in [`release-notes/`](release-notes/). Numbers like #28 are [GitHub issues](https://github.com/qrussell/wemo-ops-center/issues).
 
+## Unreleased
+
+- Desktop app: Dashboard switches and Insight power readings keep updating after a scan. They could stop following a device that was turned on or off somewhere else, and after a rescan the first click on a switch could do nothing.
+
 ## 5.6.2 (11 Dec 2026)
 
 - Mobile web app keeps working when the server can't be reached: last-seen devices, schedules and settings with a **Can't reach Wemo Ops Server** banner, switches greyed out, schedule and setting changes kept on the phone and sent in order when the server is back. Requests time out after 5 s, and a failed tap no longer shows a state that didn't happen. [Notes](release-notes/v5.6.2.md)
