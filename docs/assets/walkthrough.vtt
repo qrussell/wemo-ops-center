@@ -1,0 +1,315 @@
+WEBVTT
+
+1
+00:00:01.000 --> 00:00:02.558
+This is Wemo Ops Center.
+
+2
+00:00:02.558 --> 00:00:05.868
+It sets up and controls
+Belkin Wemo plugs, switches
+
+3
+00:00:05.868 --> 00:00:09.892
+and dimmers on your own network,
+with no account and no cloud.
+
+4
+00:00:10.342 --> 00:00:13.984
+In the next few minutes we'll
+install it, get a plug onto Wi-Fi,
+
+5
+00:00:13.984 --> 00:00:16.431
+set some schedules, and
+open it on a phone.
+
+6
+00:00:19.231 --> 00:00:23.568
+Start at the releases page on GitHub,
+and download the file for your computer.
+
+7
+00:00:24.018 --> 00:00:25.981
+On Windows, run the installer.
+
+8
+00:00:25.981 --> 00:00:30.757
+If you see "Windows protected your
+PC", click More info, then Run anyway.
+
+9
+00:00:30.757 --> 00:00:35.534
+The app is free and unsigned, so Windows
+doesn't recognize the publisher.
+
+10
+00:00:35.984 --> 00:00:40.622
+On a Mac, pick the download that matches
+your macOS version and your chip.
+
+11
+00:00:40.622 --> 00:00:43.380
+Open it, and run the
+install command inside.
+
+12
+00:00:43.829 --> 00:00:47.317
+On Linux and Raspberry Pi, add
+the package repository once,
+
+13
+00:00:47.317 --> 00:00:50.154
+and updates arrive with
+the rest of your system.
+
+14
+00:00:53.755 --> 00:00:55.489
+Now let's get a plug online.
+
+15
+00:00:55.489 --> 00:00:57.223
+First, put it in setup mode:
+
+16
+00:00:57.223 --> 00:01:01.558
+hold the reset button for about five
+seconds, until the light flashes.
+
+17
+00:01:02.008 --> 00:01:04.578
+Open Provisioner, and click Scan Airwaves.
+
+18
+00:01:04.578 --> 00:01:07.638
+The plug shows up as its
+own little Wi-Fi network.
+
+19
+00:01:07.638 --> 00:01:08.495
+Click Connect.
+
+20
+00:01:10.245 --> 00:01:13.068
+When the box turns green,
+the app has found the plug.
+
+21
+00:01:14.118 --> 00:01:17.991
+Give it a name, then enter
+your Wi-Fi name and password.
+
+22
+00:01:17.991 --> 00:01:20.620
+Wemo devices need 2.4 gigahertz Wi-Fi.
+
+23
+00:01:20.620 --> 00:01:24.148
+Click Save to keep these
+details for the next plug.
+
+24
+00:01:25.197 --> 00:01:26.674
+Click Push Configuration.
+
+25
+00:01:26.674 --> 00:01:30.691
+When the log says success, the plug
+restarts and joins your network.
+
+26
+00:01:32.741 --> 00:01:35.108
+Put your computer back
+on your normal Wi-Fi.
+
+27
+00:01:35.108 --> 00:01:38.014
+In a minute or two, the plug
+appears on the Dashboard.
+
+28
+00:01:40.814 --> 00:01:43.922
+The Dashboard lists every
+Wemo device the app finds.
+
+29
+00:01:43.922 --> 00:01:45.954
+Click Scan any time to look again.
+
+30
+00:01:46.404 --> 00:01:48.735
+Use the switch to turn a device on or off.
+
+31
+00:01:49.684 --> 00:01:51.722
+Click Rename to call it whatever you like.
+
+32
+00:01:53.372 --> 00:01:54.992
+Dimmers get a brightness slider,
+
+33
+00:01:54.992 --> 00:01:57.624
+and Insight plugs show how
+much power they're using.
+
+34
+00:01:58.474 --> 00:02:01.268
+If your Wemo devices live
+on a separate network,
+
+35
+00:02:01.268 --> 00:02:04.760
+type its subnet here and click
+Save, so it gets scanned too.
+
+36
+00:02:07.560 --> 00:02:09.842
+Open Automation to make a schedule.
+
+37
+00:02:09.842 --> 00:02:12.907
+Pick a device, choose
+Turn On, and type a time.
+
+38
+00:02:12.907 --> 00:02:16.754
+This one starts the coffee maker
+at 6:30, on weekdays only.
+
+39
+00:02:18.203 --> 00:02:20.349
+Schedules can follow the sun, too.
+
+40
+00:02:20.349 --> 00:02:24.578
+Here, the porch light comes on 15
+minutes before sunset, every day.
+
+41
+00:02:26.228 --> 00:02:30.634
+These run from the background service, so
+the computer has to be on at that moment.
+
+42
+00:02:31.084 --> 00:02:34.493
+The second tab stores a
+schedule on the plug itself,
+
+43
+00:02:34.493 --> 00:02:36.657
+so nothing else needs to stay on.
+
+44
+00:02:36.657 --> 00:02:38.230
+It's still experimental.
+
+45
+00:02:38.230 --> 00:02:43.279
+It works on Wemo Minis with firmware
+2.0, but not on plugs with firmware 4.0.
+
+46
+00:02:43.279 --> 00:02:46.426
+Try one first, and check
+that the plug switches.
+
+47
+00:02:49.226 --> 00:02:53.059
+For your phone, click Mobile App,
+and scan the code with the camera.
+
+48
+00:02:53.059 --> 00:02:55.426
+The phone needs to be on the same network.
+
+49
+00:02:55.875 --> 00:02:59.904
+You get the same devices and the same
+switches, with nothing to install.
+
+50
+00:03:01.354 --> 00:03:03.026
+You can add schedules here as well.
+
+51
+00:03:05.076 --> 00:03:08.633
+Add the page to your home screen,
+and it opens like any other app.
+
+52
+00:03:11.433 --> 00:03:16.409
+If you'd rather not leave a computer on,
+run Wemo Ops Server on a Raspberry Pi,
+
+53
+00:03:16.409 --> 00:03:19.873
+or any Linux machine, with
+Docker or the Linux package.
+
+54
+00:03:20.923 --> 00:03:23.688
+Then, in Settings, turn
+off the local service,
+
+55
+00:03:23.688 --> 00:03:26.814
+enter the server's address,
+and click Save and Test.
+
+56
+00:03:26.814 --> 00:03:30.540
+The app now uses that server for
+schedules and the phone page.
+
+57
+00:03:31.790 --> 00:03:34.876
+The server has no login, so
+keep it on your home network,
+
+58
+00:03:34.876 --> 00:03:37.041
+and don't open its port to the internet.
+
+59
+00:03:39.841 --> 00:03:42.657
+If a device misbehaves, open Maintenance.
+
+60
+00:03:42.657 --> 00:03:46.366
+Reset Data clears its name
+and rules, but keeps Wi-Fi.
+
+61
+00:03:46.366 --> 00:03:49.114
+Reset Wi-Fi sends it back to setup mode.
+
+62
+00:03:49.114 --> 00:03:51.243
+Factory Reset wipes everything.
+
+63
+00:03:51.243 --> 00:03:53.578
+The app asks you to confirm first.
+
+64
+00:03:54.028 --> 00:03:57.748
+And Sync All Devices sets every
+plug's clock from this computer.
+
+65
+00:03:59.598 --> 00:04:00.585
+That's the tour.
+
+66
+00:04:00.585 --> 00:04:05.211
+The wiki has a guide for each step, and
+there's a Discord if you get stuck.
+
+67
+00:04:05.211 --> 00:04:07.493
+Both are linked from the GitHub page.
+
+68
+00:04:07.493 --> 00:04:09.960
+Wemo Ops Center is free and open source.

@@ -213,8 +213,10 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
     .wo-menu-btn .wo-i-close { display: none; }
     .wo-menu-btn[aria-expanded="true"] .wo-i-open { display: none; }
     .wo-menu-btn[aria-expanded="true"] .wo-i-close { display: block; }
+    /* Eight section links: between the breakpoint and 919px only the logo mark fits, and the Download button waits until 1120px. */
+    @media (min-width: 768px) and (max-width: 919px) { .wo-brand-text { display: none; } }
+    @media (max-width: 1119px) { .wo-actions .wo-cta { display: none; } }
     @media (max-width: 1023px) {
-      .wo-actions .wo-cta { display: none; }
       #site-nav { gap: 12px; font-size: 13px; }
       .wo-brand-sub { display: none; }
     }
@@ -256,6 +258,16 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
     html.light .wo-shot-light, html[data-theme="light"] .wo-shot-light { display: block; }
     html.light .wo-shot-dark, html[data-theme="light"] .wo-shot-dark { display: none; }
 
+    /* Videos: the poster is also a CSS background, so it still shows where an embed doesn't rewrite the poster attribute. */
+    .wo-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: #0d1b20 center / cover no-repeat; }
+    .wo-video-promo { background-image: url("assets/promo-poster.webp"); }
+    .wo-video-walk { background-image: url("assets/walkthrough-poster.webp"); }
+    .wo-chapters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .wo-chapter { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 500; color: rgb(var(--wo-t-200)); background: rgb(var(--wo-s-900) / 0.8); border: 1px solid rgb(var(--wo-s-700)); }
+    .wo-chapter span { font-family: var(--wo-font-mono); font-size: 12px; color: rgb(var(--wo-t-em-400)); }
+    .wo-chapter:hover { border-color: rgba(16, 185, 129, 0.5); }
+    @media (max-width: 767px) { .wo-chapter { min-height: 44px; } }
+
     @keyframes woLedPulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); opacity: 1; }
       50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); opacity: 0.85; }
@@ -294,6 +306,7 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
     </a>
 
     <nav id="site-nav" aria-label="Sections">
+      <a href="#videos">Videos</a>
       <a href="#demo">Live Demo</a>
       <a href="#architecture">Architecture</a>
       <a href="#screenshots">Screenshots</a>
@@ -430,6 +443,49 @@ addEventListener('igp:scheme',function(e){if(e.detail)set(e.detail.scheme)})})()
             <div class="wo-text-xs wo-text-slate-400">HomeKit / HA / HOOBS</div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIDEOS ==================== -->
+  <section id="videos" class="wo-py-20 wo-bg-obsidian wo-border-b wo-border-slate-800/80">
+    <div class="wo-max-w-7xl wo-mx-auto wo-px-4 sm:wo-px-6 lg:wo-px-8">
+      <div class="wo-text-center wo-max-w-3xl wo-mx-auto wo-mb-10">
+        <h2 class="wo-text-3xl sm:wo-text-4xl wo-font-extrabold wo-text-white wo-tracking-tight">Watch It Work</h2>
+        <p class="wo-mt-3 wo-text-slate-400 wo-text-sm sm:wo-text-base">A quick look, and a full walkthrough from download to schedules. Both show the real app with simulated devices.</p>
+      </div>
+      <div class="wo-grid wo-gap-6 lg:wo-grid-cols-2">
+        <article class="wo-glass-card wo-rounded-2xl wo-p-3 wo-min-w-0">
+          <video class="wo-video wo-video-promo" controls playsinline preload="metadata" crossorigin="anonymous" width="1920" height="1080" poster="assets/promo-poster.webp" aria-label="Wemo Ops Center in 52 seconds">
+            <source src="assets/promo.mp4" type="video/mp4">
+            <track kind="captions" src="assets/promo.vtt" srclang="en" label="English">
+            <a href="assets/promo.mp4" target="_top">Watch the 52-second video</a>
+          </video>
+          <div class="wo-p-3">
+            <h3 class="wo-text-lg wo-font-bold wo-text-white">Wemo Ops Center in 52 seconds</h3>
+            <p class="wo-mt-2 wo-text-sm wo-text-slate-400 wo-leading-relaxed">What happened to the Wemo cloud, and how to get your plugs, switches and dimmers working again without it.</p>
+          </div>
+        </article>
+        <article class="wo-glass-card wo-rounded-2xl wo-p-3 wo-min-w-0">
+          <video id="walkthroughVideo" class="wo-video wo-video-walk" controls playsinline preload="metadata" crossorigin="anonymous" width="1920" height="1080" poster="assets/walkthrough-poster.webp" aria-label="Wemo Ops Center walkthrough, 4 minutes 14 seconds">
+            <source src="assets/walkthrough.mp4" type="video/mp4">
+            <track kind="captions" src="assets/walkthrough.vtt" srclang="en" label="English">
+            <a href="assets/walkthrough.mp4" target="_top">Watch the walkthrough</a>
+          </video>
+          <div class="wo-p-3">
+            <h3 class="wo-text-lg wo-font-bold wo-text-white">Walkthrough in 4 minutes</h3>
+            <p class="wo-mt-2 wo-text-sm wo-text-slate-400 wo-leading-relaxed">Install the app, get a plug onto Wi-Fi, then control and schedule it. Jump to a chapter:</p>
+            <ul class="wo-chapters">
+              <li><a class="wo-chapter" href="assets/walkthrough.mp4#t=17" data-seek="17" target="_top"><span>0:17</span>Install</a></li>
+              <li><a class="wo-chapter" href="assets/walkthrough.mp4#t=51" data-seek="51" target="_top"><span>0:51</span>Set up a plug</a></li>
+              <li><a class="wo-chapter" href="assets/walkthrough.mp4#t=98" data-seek="98" target="_top"><span>1:38</span>Dashboard</a></li>
+              <li><a class="wo-chapter" href="assets/walkthrough.mp4#t=125" data-seek="125" target="_top"><span>2:05</span>Schedules</a></li>
+              <li><a class="wo-chapter" href="assets/walkthrough.mp4#t=167" data-seek="167" target="_top"><span>2:47</span>On your phone</a></li>
+              <li><a class="wo-chapter" href="assets/walkthrough.mp4#t=189" data-seek="189" target="_top"><span>3:09</span>Always-on server</a></li>
+              <li><a class="wo-chapter" href="assets/walkthrough.mp4#t=217" data-seek="217" target="_top"><span>3:37</span>Maintenance</a></li>
+            </ul>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -2691,5 +2747,14 @@ label();})();</script>
     renderAllViews();
   })();
   </script>
+  <!-- Videos: chapter links seek the player on the page (without JS they open the file at that time), and starting one
+       video pauses the other. -->
+  <script>(function(){var v=document.getElementById('walkthroughVideo'),all=document.querySelectorAll('.wo-video');if(!v)return;
+document.querySelectorAll('.wo-chapter[data-seek]').forEach(function(a){a.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
+var t=Number(a.getAttribute('data-seek'));function go(){v.currentTime=t}
+if(v.readyState>0)go();else v.addEventListener('loadedmetadata',go,{once:true});
+var p=v.play();if(p&&p.catch)p.catch(function(){});
+v.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})});
+all.forEach(function(x){x.addEventListener('play',function(){all.forEach(function(y){if(y!==x)y.pause()})})})})();</script>
 </body>
 </html>
