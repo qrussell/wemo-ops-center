@@ -3,7 +3,7 @@ Welcome to Wemo Ops. We offer three ways to manage your smart home, depending on
 
 ![Wemo Ops Center Dashboard](assets/wemo-ops.png)
 
-![Version](https://img.shields.io/badge/version-v5.6.2-blue)
+![Version](https://img.shields.io/badge/version-v5.6.3-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Raspberry%20Pi-lightgrey)
 [![MCP](https://img.shields.io/badge/MCP-Server-blue)](https://modelcontextprotocol.io)
 [![AI Integration](https://img.shields.io/badge/AI-Integration-purple)](https://modelcontextprotocol.io)
@@ -18,7 +18,9 @@ Wemo Ops Center is a completely local, offline provisioning and automation suite
 * Belkin Wemo local control setup
 * Wemo troubleshooting and Wi-Fi provisioning
 
-> **New in v5.6.2:** the mobile web app keeps working when the server can't be reached. It shows your devices, schedules and settings as last seen, greys out switches, and sends schedule and setting changes once the server is back. See the [v5.6.2 release notes](release-notes/v5.6.2.md).
+> **New in v5.6.3:** Dashboard switches and Insight power readings in the desktop app keep updating after a scan, plus fixes for schedules. See the [v5.6.3 release notes](release-notes/v5.6.3.md).
+>
+> v5.6.2: the mobile web app keeps working when the server can't be reached. It shows your devices, schedules and settings as last seen, greys out switches, and sends schedule and setting changes once the server is back. See the [v5.6.2 release notes](release-notes/v5.6.2.md).
 >
 > v5.6.1: schedules stored on the plug now actually switch it ([#28](https://github.com/qrussell/wemo-ops-center/issues/28)). They are saved in the same layout as the old Wemo app, confirmed on a Wemo Mini. If you saved schedules to a plug with v5.6.0, delete them and save them again. See the [v5.6.1 release notes](release-notes/v5.6.1.md).
 >
@@ -54,7 +56,7 @@ Wemo Ops Center is a completely local, offline provisioning and automation suite
 | **OS Support** | Windows, macOS (15+, Apple Silicon & Intel), Linux (Fedora/RHEL/Rocky, Ubuntu/Debian, Raspberry Pi OS) | Linux server, Raspberry Pi, Docker | Python 3.10+ (Any OS) |
 | **Repository** | This repo | This repo | [apiarya/wemo-mcp-server](https://github.com/apiarya/wemo-mcp-server) |
 | **Installation** | [Releases page](../../releases) or [`apt`/`dnf` repository](#-installation-linux) | [`apt`/`dnf` repository](#-installation-linux) or [Docker](#-docker) | `pip install wemo-mcp-server` |
-| **Version** | v5.6.2 | v5.6.2 | v1.1.0 (Latest) |
+| **Version** | v5.6.3 | v5.6.3 | v1.1.0 (Latest) |
 | **Key Benefit** | **Zero Setup.** Just launch and click. | **Set & Forget.** Automation never stops. | **Universal Protocol.** Works with any MCP host. |
 
 > **Note:** The MCP Server has been moved to its own dedicated repository at [apiarya/wemo-mcp-server](https://github.com/apiarya/wemo-mcp-server) for better discoverability and to follow MCP ecosystem best practices.
@@ -68,11 +70,11 @@ No Python installation required.
 
    | System | File |
    |---|---|
-   | Windows 10/11 | `WemoOps_Setup_v5.6.2.exe` |
-   | macOS 15 (Sequoia) or newer, Apple Silicon (M1–M4) | `WemoOps_5.6.2-1_macos15-apple-silicon.dmg` |
-   | macOS 15 (Sequoia) or newer, Intel | `WemoOps_5.6.2-1_macos15-intel.dmg` |
-   | macOS 26 (Tahoe), Apple Silicon | `WemoOps_5.6.2-1_macos26-apple-silicon.dmg` |
-   | macOS 26 (Tahoe), Intel | `WemoOps_5.6.2-1_macos26-intel.dmg` |
+   | Windows 10/11 | `WemoOps_Setup_v5.6.3.exe` |
+   | macOS 15 (Sequoia) or newer, Apple Silicon (M1–M4) | `WemoOps_5.6.3-1_macos15-apple-silicon.dmg` |
+   | macOS 15 (Sequoia) or newer, Intel | `WemoOps_5.6.3-1_macos15-intel.dmg` |
+   | macOS 26 (Tahoe), Apple Silicon | `WemoOps_5.6.3-1_macos26-apple-silicon.dmg` |
+   | macOS 26 (Tahoe), Intel | `WemoOps_5.6.3-1_macos26-intel.dmg` |
    | Linux | Use the [package repository](#-installation-linux) (recommended), or download the `.deb` / `.rpm` |
 
 2. **Provisioner:** Follow the on-screen instructions to scan for and configure your Wemo devices.

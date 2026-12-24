@@ -2,9 +2,11 @@
 
 A short history of Wemo Ops Center releases. Full notes for each version, with downloads, are on the [Releases page](https://github.com/qrussell/wemo-ops-center/releases); from v5.3.1 they are also in [`release-notes/`](release-notes/). Numbers like #28 are [GitHub issues](https://github.com/qrussell/wemo-ops-center/issues).
 
-## Unreleased
+## 5.6.3 (24 Dec 2026)
 
 - Desktop app: Dashboard switches and Insight power readings keep updating after a scan. They could stop following a device that was turned on or off somewhere else, and after a rescan the first click on a switch could do nothing.
+- Schedules stored on the plug: if a plug says it has rules but doesn't send them, the app stops with a message instead of treating the plug as empty, which could have replaced every rule on it.
+- Mobile web app and server: schedules added in the same second, such as several sent together after being offline, get their own ids, so deleting one no longer deletes the others. [Notes](release-notes/v5.6.3.md)
 
 ## 5.6.2 (11 Dec 2026)
 
